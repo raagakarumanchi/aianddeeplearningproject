@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An educational comparison of a custom CNN and ResNet18 for melanoma classification. Explore our dataset, methods, and evaluation plan.">
+  <meta name="theme-color" content="#143e38">
+  <title>Lesion Lab — Deep learning, carefully evaluated</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/models.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header wrap">
+    <a class="brand" href="/" aria-label="Lesion Lab home"><span class="brand-mark" aria-hidden="true">L</span> Lesion Lab</a>
+    <nav aria-label="Main navigation"><a href="#method">Method</a><a href="#models">Models</a><a href="#results">Results</a><a href="https://github.com/raagakarumanchi/aianddeeplearningproject">Repository ↗</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div><p class="eyebrow">Columbia University · STAT UN3108</p>
+        <h1 id="hero-title">Deep learning.<br><em>Carefully evaluated.</em></h1>
+        <p class="intro">Exploring how neural networks learn to distinguish melanoma from non-melanoma skin lesions — with a shared test set and a reproducible research protocol.</p>
+        <div class="actions"><a class="button" href="#method">Explore the research <span aria-hidden="true">↓</span></a><a class="text-link" href="#models">Compare the models →</a></div>
+        <p class="fine">Educational research. Not a clinically validated diagnostic tool.</p>
+      </div>
+      <aside class="research-card" aria-label="Research protocol summary">
+        <div class="card-top"><span class="eyebrow">Experiment 01</span><span class="pill">Evaluation pending</span></div>
+        <div class="orbit" aria-hidden="true"><span class="orbit-center">224 × 224<br><small>RGB INPUT</small></span><i></i><i></i><i></i></div>
+        <p class="card-caption">One question. Two architectures.<br>A shared, untouched test set.</p>
+        <div class="card-bottom"><span>Custom CNN</span><span aria-hidden="true">↔</span><span>ResNet18</span></div>
+      </aside>
+    </section>
+    <div class="protocol-band"><div class="wrap facts"><div><strong>02</strong><span>Model architectures</span></div><div><strong>224²</strong><span>RGB input resolution</span></div><div><strong>70 / 10 / 20</strong><span>Approximate split by images</span></div><div><strong>Patient-level</strong><span>Separate split groups</span></div></div></div>
+    <!-- METHOD -->
+    <!-- MODELS -->
+    <section id="results" class="wrap section results" aria-labelledby="results-title">
+      <div><p class="eyebrow">03 / Evidence before conclusions</p><h2 id="results-title">Results are earned,<br>not assumed.</h2></div>
+      <div><span class="pill">Training & evaluation pending</span><p>No test performance is claimed yet. After training on the real images, the final comparison will report ROC-AUC, average precision, recall, specificity, precision, F1, and confusion counts.</p><p>We will review false positives and false negatives alongside the original images. Accuracy alone can hide poor detection of a rare positive class.</p><a class="text-link" href="https://github.com/raagakarumanchi/aianddeeplearningproject/blob/main/report/OUTLINE.md">Read the evidence checklist ↗</a></div>
+    </section>
+    <section class="wrap section limitations" aria-labelledby="limits-title"><p class="eyebrow">Research boundaries</p><h2 id="limits-title">A research project.<br>A measured perspective.</h2><p>The SIIM–ISIC 2020 target is melanoma, not every form of skin cancer. This site presents the experiment design; it does not accept patient images or provide diagnoses. Dataset representation, class imbalance, and device differences limit generalization.</p><a class="text-link" href="https://www.kaggle.com/competitions/siim-isic-melanoma-classification/data">Explore the dataset and access terms ↗</a></section>
+  </main>
+  <footer class="wrap footer"><a class="brand" href="/">Lesion Lab</a><p>Applied Deep Learning and AI · Columbia University</p><a href="https://github.com/raagakarumanchi/aianddeeplearningproject">Code & protocol ↗</a></footer>
+</body>
+</html>
