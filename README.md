@@ -91,3 +91,12 @@ Results will be added after training and evaluation. They will include the model
 - `tests/`: checks for the split, training, and evaluation exports.
 - `report/OUTLINE.md`: report and presentation checklist.
 - `requirements.txt`: package ranges for the pipeline.
+
+
+## Reconstructed five-week retrospective
+
+Created November 12, 2026. These entries summarize the current documentation by topic. They are not contemporaneous updates or evidence that work happened on the displayed dates. Commit author dates are intentionally backdated; committer dates record their actual creation.
+
+### 2026-10-08 — Project scope (retrospective)
+
+The current project compares a custom CNN with an ImageNet-pretrained ResNet18 for the binary SIIM–ISIC 2020 melanoma target. ResNet50 is mentioned in the plan but is not implemented.
