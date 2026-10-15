@@ -1,6 +1,6 @@
 # Lesion Lab website
 
-The static research website lives in `website/`. It presents the existing experiment protocol and explicitly marks results as pending. It has no image upload, inference endpoint, or patient-data collection.
+The static research website lives in `website/`. It presents the experiment protocol and the saved baseline evaluation, with the research limitations stated alongside the results. It has no image upload, inference endpoint, or patient-data collection.
 
 ## Preview
 
