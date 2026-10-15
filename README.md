@@ -100,3 +100,7 @@ Created November 12, 2026. These entries summarize the current documentation by 
 ### 2026-10-08 — Project scope (retrospective)
 
 The current project compares a custom CNN with an ImageNet-pretrained ResNet18 for the binary SIIM–ISIC 2020 melanoma target. ResNet50 is mentioned in the plan but is not implemented.
+
+### 2026-10-15 — Data preparation (retrospective)
+
+Metadata and frozen patient-group train, validation, and test splits are included. JPEG images must be obtained separately. Each patient belongs to only one partition.
