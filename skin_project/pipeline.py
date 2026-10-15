@@ -122,9 +122,9 @@ def transform(size, augment=False):
         [transforms.ToTensor(), transforms.Normalize([.485, .456, .406], [.229, .224, .225])])
 
 class Lesions(Dataset):
-    def __init__(self, frame, images, size, augment=False):
+    def __init__(self, frame, images, size, augment=False, extension="jpg"):
         self.frame = frame.reset_index(drop=True)
-        self.paths = [Path(images) / f'{x}.jpg' for x in frame.image_name]
+        self.paths = [Path(images) / f'{x}.{extension}' for x in frame.image_name]
         missing = [str(x) for x in self.paths if not x.is_file()]
         if missing:
             raise FileNotFoundError(f'{len(missing)} missing images; first: {missing[0]}')
@@ -149,7 +149,8 @@ def build_model(name, pretrained=False):
     return model
 
 def loader(frame, args, train=False):
-    return DataLoader(Lesions(frame, args.images, args.size, train and not args.no_augment),
+    return DataLoader(Lesions(frame, args.images, args.size, train and not args.no_augment,
+                              getattr(args, 'image_extension', 'jpg')),
                       batch_size=args.batch_size, shuffle=train, num_workers=0,
                       generator=torch.Generator().manual_seed(SEED))
 
@@ -175,6 +176,13 @@ def metrics(y, p, threshold):
                 recall=recall_score(y, pred, zero_division=0), specificity=float(tn / (tn + fp)),
                 f1=f1_score(y, pred, zero_division=0), tn=int(tn), fp=int(fp), fn=int(fn), tp=int(tp))
 
+def training_device():
+    if torch.cuda.is_available():
+        return torch.device('cuda')
+    if torch.backends.mps.is_available():
+        return torch.device('mps')
+    return torch.device('cpu')
+
 @atomic_output
 def train(args):
     validate_options(args)
@@ -182,7 +190,7 @@ def train(args):
     random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(SEED)
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    device = training_device()
     out = Path(args.out)
     if out.exists():
         raise FileExistsError('Use a fresh run directory')
@@ -194,22 +202,34 @@ def train(args):
     criterion = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(weight, dtype=torch.float32, device=device))
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     out.mkdir(parents=True)
+    checkpoint_metric = getattr(args, 'checkpoint_metric', 'val_auc')
     best, stale, history = -1., 0, []
+    best_epoch = None
+    print(f'Training {args.model} on {device} for up to {args.epochs} epochs', flush=True)
     for epoch in range(args.epochs):
         model.train(); loss_sum = 0.
-        for x, y in batches['train']:
+        for step, (x, y) in enumerate(batches['train'], start=1):
             optimizer.zero_grad()
             loss = criterion(model(x.to(device)).flatten(), y.to(device))
             if not torch.isfinite(loss):
                 raise ValueError('Non-finite training loss; check inputs and learning rate')
             loss.backward(); optimizer.step()
             loss_sum += loss.item() * len(y)
+            if step % 100 == 0:
+                print(f'{args.model} epoch {epoch + 1}: {step}/{len(batches["train"])} batches', flush=True)
         y, p = predict(model, batches['val'], device)
-        score = float(roc_auc_score(y, p))
-        history.append(dict(epoch=epoch + 1, loss=loss_sum / len(labels), val_auc=score))
-        print(history[-1], flush=True)
+        epoch_metrics = dict(
+            epoch=epoch + 1,
+            loss=loss_sum / len(labels),
+            val_auc=float(roc_auc_score(y, p)),
+            val_average_precision=float(average_precision_score(y, p)),
+        )
+        history.append(epoch_metrics)
+        print(epoch_metrics, flush=True)
+        score = epoch_metrics[checkpoint_metric]
         if score > best:
             best, stale = score, 0
+            best_epoch = epoch + 1
             # Copy tensors without moving parameters referenced by the optimizer.
             torch.save({key: value.detach().cpu() for key, value in model.state_dict().items()},
                        out / 'model.pt')
@@ -223,8 +243,15 @@ def train(args):
     f1 = 2 * precision[:-1] * recall[:-1] / np.maximum(precision[:-1] + recall[:-1], 1e-12)
     threshold = float(thresholds[np.argmax(f1)])
     config = vars(args).copy()
-    config.update(split_sha256=fingerprint, threshold=threshold, seed=SEED,
-                  best_val_auc=best, model_sha256=digest(out / 'model.pt'))
+    config.update(
+        device=str(device), split_sha256=fingerprint, threshold=threshold, seed=SEED,
+        checkpoint_metric=checkpoint_metric, best_epoch=best_epoch,
+        best_val_auc=max(row['val_auc'] for row in history),
+        best_val_average_precision=max(row['val_average_precision'] for row in history),
+        checkpoint_val_auc=float(roc_auc_score(y, p)),
+        checkpoint_val_average_precision=float(average_precision_score(y, p)),
+        model_sha256=digest(out / 'model.pt'),
+    )
     (out / 'config.json').write_text(json.dumps(config, indent=2))
     (out / 'history.json').write_text(json.dumps(history, indent=2))
     predictions = frames['val'][['image_name', 'patient_id', 'target']].copy()
@@ -255,11 +282,12 @@ def evaluate(args):
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    device = training_device()
     for run, c in zip(args.runs, configs):
         args.size = c['size']; args.no_augment = True
         model = build_model(c['model'])
         model.load_state_dict(torch.load(Path(run) / 'model.pt', map_location='cpu', weights_only=True))
-        y, p = predict(model, loader(frame, args), 'cpu')
+        y, p = predict(model.to(device), loader(frame, args), device)
         name = Path(run).name
         history = pd.read_json(Path(run) / 'history.json')
         training_fig, training_axes = plt.subplots(1, 2, figsize=(9, 3))
@@ -299,12 +327,15 @@ def main():
     prep = sub.add_parser('prepare'); prep.add_argument('--csv', default='data/train.csv'); prep.add_argument('--out', default='results/splits')
     training = sub.add_parser('train')
     training.add_argument('--model', choices=['cnn', 'resnet18'], required=True)
-    training.add_argument('--epochs', type=int, default=20); training.add_argument('--patience', type=int, default=5)
+    training.add_argument('--epochs', type=int, default=2); training.add_argument('--patience', type=int, default=5)
     training.add_argument('--lr', type=float, default=1e-4); training.add_argument('--size', type=int, default=224)
+    training.add_argument('--checkpoint-metric',
+                          choices=['val_auc', 'val_average_precision'], default='val_auc')
     training.add_argument('--unweighted', action='store_true'); training.add_argument('--no-augment', action='store_true')
     evaluation = sub.add_parser('evaluate'); evaluation.add_argument('--runs', nargs='+', required=True)
     for p in [training, evaluation]:
         p.add_argument('--splits', default='results/splits'); p.add_argument('--images', default='data/jpeg/train')
+        p.add_argument('--image-extension', choices=['jpg', 'png'], default='jpg')
         p.add_argument('--batch-size', type=int, default=32); p.add_argument('--out', required=True)
     args = parser.parse_args()
     if args.command == 'prepare':

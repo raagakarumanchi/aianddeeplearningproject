@@ -53,7 +53,12 @@ def main():
             assert page.description
             assert page.models == {"cnn", "resnet18"}
             assert {"main", "method", "models", "results", "model-name", "model-tag", "model-description", "model-detail"} <= page.ids
-            assert "No test performance is claimed yet" in path.read_text()
+            text = path.read_text()
+            assert 'data-results="baseline"' in text
+            saved = json.loads((ROOT / "results/splits/evaluation/comparison.json").read_text())
+            for result in saved:
+                assert format(result["roc_auc"], ".3f") in text
+                assert format(result["average_precision"], ".3f") in text
     config = json.loads((ROOT / "vercel.json").read_text())
     assert config["outputDirectory"] == "website"
     assert config["framework"] is None

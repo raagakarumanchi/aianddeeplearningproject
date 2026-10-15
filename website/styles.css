@@ -68,15 +68,12 @@ h3 {
   align-items:center;
   gap:10px;
 }
-.brand-mark {
-  display:grid;
-  place-items:center;
-  width:32px;
-  height:32px;
-  border-radius:50%;
-  background:var(--ink);
-  color:var(--paper);
-  font-family:var(--serif);
+.brand-logo {
+  display: block;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: contain;
 }
 nav {
   display:flex;
@@ -456,3 +453,8 @@ a:hover {
     scroll-behavior:auto;
   }
 }
+
+.table-scroll { overflow-x: auto; margin-bottom: 20px; }
+.comparison { width: 100%; border-collapse: collapse; font-size: .8rem; text-align: left; }
+.comparison caption { text-align: left; font-weight: 600; padding-bottom: 12px; }
+.comparison th, .comparison td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
