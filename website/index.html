@@ -32,7 +32,15 @@
       </aside>
     </section>
     <div class="protocol-band"><div class="wrap facts"><div><strong>02</strong><span>Model architectures</span></div><div><strong>224²</strong><span>RGB input resolution</span></div><div><strong>70 / 10 / 20</strong><span>Approximate split by images</span></div><div><strong>Patient-level</strong><span>Separate split groups</span></div></div></div>
-    <!-- METHOD -->
+    <section id="method" class="wrap section" aria-labelledby="method-title">
+      <p class="eyebrow">01 / The research method</p>
+      <div class="section-heading"><h2 id="method-title">A fair comparison<br>starts with the split.</h2><p>Both models follow the same saved split, seed, epoch budget, image size, and evaluation protocol. Each patient belongs to only one partition.</p></div>
+      <div class="steps">
+        <article class="step"><span class="step-number">01</span><h3>Prepare & freeze</h3><p>Use the SIIM–ISIC 2020 metadata to create a seeded, stratified patient-group split. Save counts and hashes before training.</p></article>
+        <article class="step"><span class="step-number">02</span><h3>Train & select</h3><p>Compare a CNN trained from scratch with an ImageNet-pretrained ResNet18. Select by validation ROC-AUC; choose thresholds using validation F1.</p></article>
+        <article class="step"><span class="step-number">03</span><h3>Evaluate once</h3><p>Freeze model choices before testing. Report complementary metrics and review exported errors without tuning against the test set.</p></article>
+      </div>
+    </section>
     <!-- MODELS -->
     <section id="results" class="wrap section results" aria-labelledby="results-title">
       <div><p class="eyebrow">03 / Evidence before conclusions</p><h2 id="results-title">Results are earned,<br>not assumed.</h2></div>
