@@ -104,3 +104,7 @@ The current project compares a custom CNN with an ImageNet-pretrained ResNet18 f
 ### 2026-10-15 — Data preparation (retrospective)
 
 Metadata and frozen patient-group train, validation, and test splits are included. JPEG images must be obtained separately. Each patient belongs to only one partition.
+
+### 2026-10-22 — Training protocol (retrospective)
+
+The documented recipe uses PyTorch, 224×224 inputs, training-only augmentation, AdamW, and early stopping. Both architectures share the split and epoch budget. Class weights use training labels only.
