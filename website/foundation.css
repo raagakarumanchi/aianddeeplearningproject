@@ -56,3 +56,24 @@ nav {
   padding:24px;
   border-radius:8px;
 }
+html {
+  scroll-behavior:smooth;
+  scroll-padding-top:24px;
+}
+.header-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:24px;
+}
+.site-footer {
+  display:flex;
+  justify-content:space-between;
+  gap:24px;
+}
+nav a {
+  text-decoration:none;
+}
+nav a:hover {
+  text-decoration:underline;
+}
