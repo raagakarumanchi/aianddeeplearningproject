@@ -41,7 +41,14 @@
         <article class="step"><span class="step-number">03</span><h3>Evaluate once</h3><p>Freeze model choices before testing. Report complementary metrics and review exported errors without tuning against the test set.</p></article>
       </div>
     </section>
-    <!-- MODELS -->
+    <section id="models" class="wrap section" aria-labelledby="models-title">
+      <p class="eyebrow">02 / The architectures</p><h2 id="models-title">Two ways to learn.</h2>
+      <div class="model-grid"><div class="model-controls" role="group" aria-label="Choose an architecture">
+        <button type="button" class="model-button" data-model="cnn" aria-pressed="true" aria-controls="model-detail">01 <span>Custom CNN<small>Learning from scratch</small></span><span aria-hidden="true">↗</span></button>
+        <button type="button" class="model-button" data-model="resnet18" aria-pressed="false" aria-controls="model-detail">02 <span>ResNet18<small>Transfer learning</small></span><span aria-hidden="true">↗</span></button>
+      </div><article id="model-detail" class="model-detail" aria-live="polite" aria-atomic="true"><span class="pill" id="model-tag">Random initialization</span><h3 id="model-name">Custom CNN</h3><p id="model-description">A convolutional neural network trained from scratch on the skin lesion images, providing a baseline for the transfer learning comparison.</p><dl><dt>Input</dt><dd>224 × 224 RGB</dd><dt>Optimization</dt><dd>AdamW · binary cross-entropy</dd><dt>Selection</dt><dd>Validation ROC-AUC</dd></dl></article></div>
+      <noscript><p>ResNet18 uses ImageNet-pretrained weights with all layers fine-tuned. Both models use 224 × 224 RGB inputs, AdamW, binary cross-entropy, and validation ROC-AUC for selection.</p></noscript>
+    </section>
     <section id="results" class="wrap section results" aria-labelledby="results-title">
       <div><p class="eyebrow">03 / Evidence before conclusions</p><h2 id="results-title">Results are earned,<br>not assumed.</h2></div>
       <div><span class="pill">Training & evaluation pending</span><p>No test performance is claimed yet. After training on the real images, the final comparison will report ROC-AUC, average precision, recall, specificity, precision, F1, and confusion counts.</p><p>We will review false positives and false negatives alongside the original images. Accuracy alone can hide poor detection of a rare positive class.</p><a class="text-link" href="https://github.com/raagakarumanchi/aianddeeplearningproject/blob/main/report/OUTLINE.md">Read the evidence checklist ↗</a></div>
