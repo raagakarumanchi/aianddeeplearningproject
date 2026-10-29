@@ -108,3 +108,7 @@ Metadata and frozen patient-group train, validation, and test splits are include
 ### 2026-10-22 — Training protocol (retrospective)
 
 The documented recipe uses PyTorch, 224×224 inputs, training-only augmentation, AdamW, and early stopping. Both architectures share the split and epoch budget. Class weights use training labels only.
+
+### 2026-10-29 — Evaluation protocol (retrospective)
+
+Validation ROC-AUC selects candidate runs; validation F1 sets thresholds. Selected models are then compared on an untouched test set using the documented metrics and error exports.
