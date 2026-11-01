@@ -77,3 +77,51 @@ nav a {
 nav a:hover {
   text-decoration:underline;
 }
+.skip {
+  position:absolute;
+  top:-100px;
+  left:16px;
+  padding:10px 16px;
+  background:var(--ink);
+  color:white;
+}
+.skip:focus {
+  top:8px;
+}
+:focus-visible {
+  outline:3px solid #627c22;
+  outline-offset:4px;
+}
+a {
+  overflow-wrap:anywhere;
+}
+@media(max-width:640px) {
+  .cards {
+    grid-template-columns:1fr;
+  }
+  .header-row,.site-footer {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  nav {
+    flex-wrap:wrap;
+    gap:12px 24px;
+  }
+  h1 {
+    font-size:2.3rem;
+  }
+  header,section,footer {
+    padding-block:24px;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  html {
+    scroll-behavior:auto;
+  }
+}
+nav a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:4px 0;
+}
