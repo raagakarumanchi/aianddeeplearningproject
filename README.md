@@ -112,3 +112,7 @@ The documented recipe uses PyTorch, 224×224 inputs, training-only augmentation,
 ### 2026-10-29 — Evaluation protocol (retrospective)
 
 Validation ROC-AUC selects candidate runs; validation F1 sets thresholds. Selected models are then compared on an untouched test set using the documented metrics and error exports.
+
+### 2026-11-05 — Remaining work (retrospective)
+
+Real-image training, final results, and qualitative error review remain pending in the current README. The report outline lists the evidence still needed. This retrospective asserts no experimental performance.
