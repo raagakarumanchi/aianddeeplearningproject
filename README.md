@@ -8,7 +8,11 @@ At the end: compare both models on the untouched test set, reviewer errors
 Vercel: for deployment and visualization
 
 Data Preparation
+
 Model Development
+
 Experiments
+
 Evaluation
+
 Report and Presentation
