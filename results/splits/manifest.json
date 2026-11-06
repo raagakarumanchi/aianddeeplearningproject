@@ -1,0 +1,24 @@
+{
+  "seed": 42,
+  "source_sha256": "98c68a10eb669215e3458ad193a24a582c974a4401e539dbbf099b318584264b",
+  "splits": {
+    "train": {
+      "images": 23184,
+      "patients": 1436,
+      "positives": 410,
+      "sha256": "44898897b7052457ef0946ce2599c3fbc7457bb7f60de3f5af50dad94ef4f087"
+    },
+    "val": {
+      "images": 3319,
+      "patients": 208,
+      "positives": 58,
+      "sha256": "3778e14f4eb73daaf620558bc540c271a739c19d223f8ec518f028993eaf5cb3"
+    },
+    "test": {
+      "images": 6623,
+      "patients": 412,
+      "positives": 116,
+      "sha256": "6e516b9f285b9d5d4c651b1f76d62723892547915b5533ebba276dff3bc26f39"
+    }
+  }
+}
