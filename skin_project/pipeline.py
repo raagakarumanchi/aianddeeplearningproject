@@ -1,0 +1,248 @@
+"""Reproducible SIIM-ISIC experiment. Run python -m skin_project.pipeline --help."""
+import argparse
+import hashlib
+import json
+import random
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+from PIL import Image
+from sklearn.metrics import (accuracy_score, average_precision_score, confusion_matrix,
+                             f1_score, precision_score, recall_score, roc_auc_score,
+                             precision_recall_curve, roc_curve)
+from sklearn.model_selection import StratifiedGroupKFold
+from torch import nn
+from torch.utils.data import DataLoader, Dataset
+from torchvision import models, transforms
+
+SEED = 42
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+def prepare(csv, out):
+    """Split all metadata before image availability checks; never silently drop images."""
+    out = Path(out)
+    if out.exists():
+        raise FileExistsError('Split directory exists. Reuse it; do not replace a frozen test set.')
+    df = pd.read_csv(csv)
+    if not {'image_name', 'patient_id', 'target'} <= set(df):
+        raise ValueError('Required columns: image_name, patient_id, target')
+    if df[['image_name', 'patient_id', 'target']].isna().any().any() or df.image_name.duplicated().any():
+        raise ValueError('Missing IDs/labels or duplicate image IDs')
+    if set(df.target) != {0, 1}:
+        raise ValueError('Expected binary labels 0 and 1')
+    # 10 grouped folds: 7 training, 1 validation, 2 test, approximately by images.
+    folds = np.full(len(df), -1)
+    splitter = StratifiedGroupKFold(10, shuffle=True, random_state=SEED)
+    for fold, (_, ids) in enumerate(splitter.split(df, df.target, df.patient_id)):
+        folds[ids] = fold
+    parts = {'train': df[folds < 7], 'val': df[folds == 7], 'test': df[folds >= 8]}
+    for name, part in parts.items():
+        if set(part.target) != {0, 1}:
+            raise ValueError(f'{name} lacks a class; revise protocol before training')
+        for other, other_part in parts.items():
+            if name != other and set(part.patient_id) & set(other_part.patient_id):
+                raise ValueError('Patient leakage')
+    out.mkdir(parents=True)
+    summary = {'seed': SEED, 'source_sha256': digest(csv), 'splits': {}}
+    for name, part in parts.items():
+        path = out / f'{name}.csv'
+        part.to_csv(path, index=False)
+        summary['splits'][name] = {'images': len(part), 'patients': part.patient_id.nunique(),
+                                  'positives': int(part.target.sum()), 'sha256': digest(path)}
+    (out / 'manifest.json').write_text(json.dumps(summary, indent=2))
+    return summary
+
+def verify(splits):
+    manifest = json.loads((Path(splits) / 'manifest.json').read_text())
+    for name, spec in manifest['splits'].items():
+        if digest(Path(splits) / f'{name}.csv') != spec['sha256']:
+            raise ValueError('Frozen split modified')
+    return digest(Path(splits) / 'manifest.json')
+
+def transform(size, augment=False):
+    return transforms.Compose([transforms.Resize((size, size))] +
+        ([transforms.RandomHorizontalFlip(), transforms.RandomVerticalFlip(),
+          transforms.RandomRotation(15)] if augment else []) +
+        [transforms.ToTensor(), transforms.Normalize([.485, .456, .406], [.229, .224, .225])])
+
+class Lesions(Dataset):
+    def __init__(self, frame, images, size, augment=False):
+        self.frame = frame.reset_index(drop=True)
+        self.paths = [Path(images) / f'{x}.jpg' for x in frame.image_name]
+        missing = [str(x) for x in self.paths if not x.is_file()]
+        if missing:
+            raise FileNotFoundError(f'{len(missing)} missing images; first: {missing[0]}')
+        self.transform = transform(size, augment)
+    def __len__(self):
+        return len(self.frame)
+    def __getitem__(self, index):
+        with Image.open(self.paths[index]) as image:
+            tensor = self.transform(image.convert('RGB'))
+        return tensor, torch.tensor(float(self.frame.iloc[index].target))
+
+def build_model(name, pretrained=False):
+    if name == 'cnn':
+        return nn.Sequential(nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.AdaptiveAvgPool2d(1),
+            nn.Flatten(), nn.Dropout(.3), nn.Linear(64, 1))
+    model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT if pretrained else None)
+    model.fc = nn.Linear(model.fc.in_features, 1)
+    return model
+
+def loader(frame, args, train=False):
+    return DataLoader(Lesions(frame, args.images, args.size, train and not args.no_augment),
+                      batch_size=args.batch_size, shuffle=train, num_workers=0)
+
+def predict(model, batches, device):
+    model.eval()
+    ys, ps = [], []
+    with torch.no_grad():
+        for x, y in batches:
+            ys.extend(y.tolist())
+            ps.extend(model(x.to(device)).flatten().sigmoid().cpu().tolist())
+    return np.array(ys), np.array(ps)
+
+def metrics(y, p, threshold):
+    pred = p >= threshold
+    tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
+    return dict(roc_auc=roc_auc_score(y, p), average_precision=average_precision_score(y, p),
+                accuracy=accuracy_score(y, pred), precision=precision_score(y, pred, zero_division=0),
+                recall=recall_score(y, pred, zero_division=0), specificity=float(tn / (tn + fp)),
+                f1=f1_score(y, pred, zero_division=0), tn=int(tn), fp=int(fp), fn=int(fn), tp=int(tp))
+
+def train(args):
+    fingerprint = verify(args.splits)
+    random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(SEED)
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    out = Path(args.out)
+    if out.exists():
+        raise FileExistsError('Use a fresh run directory')
+    frames = {k: pd.read_csv(Path(args.splits) / f'{k}.csv') for k in ['train', 'val']}
+    batches = {k: loader(v, args, k == 'train') for k, v in frames.items()}
+    model = build_model(args.model, args.model != 'cnn').to(device)
+    labels = frames['train'].target
+    weight = (len(labels) - labels.sum()) / labels.sum() if not args.unweighted else 1.
+    criterion = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(weight, device=device))
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
+    out.mkdir(parents=True)
+    best, stale, history = -1., 0, []
+    for epoch in range(args.epochs):
+        model.train(); loss_sum = 0.
+        for x, y in batches['train']:
+            optimizer.zero_grad()
+            loss = criterion(model(x.to(device)).flatten(), y.to(device))
+            loss.backward(); optimizer.step()
+            loss_sum += loss.item() * len(y)
+        y, p = predict(model, batches['val'], device)
+        score = float(roc_auc_score(y, p))
+        history.append(dict(epoch=epoch + 1, loss=loss_sum / len(labels), val_auc=score))
+        print(history[-1], flush=True)
+        if score > best:
+            best, stale = score, 0
+            torch.save(model.cpu().state_dict(), out / 'model.pt'); model.to(device)
+        else:
+            stale += 1
+        if stale >= args.patience:
+            break
+    model.load_state_dict(torch.load(out / 'model.pt', map_location=device, weights_only=True))
+    y, p = predict(model, batches['val'], device)
+    precision, recall, thresholds = precision_recall_curve(y, p)
+    f1 = 2 * precision[:-1] * recall[:-1] / np.maximum(precision[:-1] + recall[:-1], 1e-12)
+    threshold = float(thresholds[np.argmax(f1)])
+    config = vars(args).copy()
+    config.update(split_sha256=fingerprint, threshold=threshold, seed=SEED,
+                  best_val_auc=best, model_sha256=digest(out / 'model.pt'))
+    (out / 'config.json').write_text(json.dumps(config, indent=2))
+    (out / 'history.json').write_text(json.dumps(history, indent=2))
+    pd.DataFrame({'target': y, 'probability': p}).to_csv(out / 'validation_predictions.csv', index=False)
+
+def evaluate(args):
+    fingerprint = verify(args.splits)
+    configs = [json.loads((Path(run) / 'config.json').read_text()) for run in args.runs]
+    if len({c['model'] for c in configs}) < 2:
+        raise ValueError('Compare at least two architectures')
+    for run, c in zip(args.runs, configs):
+        if c['split_sha256'] != fingerprint or digest(Path(run) / 'model.pt') != c['model_sha256']:
+            raise ValueError('Mismatched split or checkpoint')
+    if len({Path(run).name for run in args.runs}) != len(args.runs):
+        raise ValueError('Run directory names must be unique')
+    if len({c['size'] for c in configs}) != 1:
+        raise ValueError('Models must use the same image size')
+    out = Path(args.out)
+    if out.exists():
+        raise FileExistsError('Final evaluation already exists. Do not tune on test results.')
+    frame = pd.read_csv(Path(args.splits) / 'test.csv')
+    out.mkdir(parents=True)
+    results = []
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+    for run, c in zip(args.runs, configs):
+        args.size = c['size']; args.no_augment = True
+        model = build_model(c['model'])
+        model.load_state_dict(torch.load(Path(run) / 'model.pt', map_location='cpu', weights_only=True))
+        y, p = predict(model, loader(frame, args), 'cpu')
+        name = Path(run).name
+        history = pd.read_json(Path(run) / 'history.json')
+        training_fig, training_axes = plt.subplots(1, 2, figsize=(9, 3))
+        training_axes[0].plot(history.epoch, history.loss)
+        training_axes[0].set(title='Training loss', xlabel='Epoch')
+        training_axes[1].plot(history.epoch, history.val_auc)
+        training_axes[1].set(title='Validation ROC-AUC', xlabel='Epoch')
+        training_fig.tight_layout(); training_fig.savefig(out / f'{name}_training.png'); plt.close(training_fig)
+        results.append(dict(run=name, model=c['model'], threshold=c['threshold'], **metrics(y, p, c['threshold'])))
+        predictions = frame.copy(); predictions['probability'] = p
+        predictions['prediction'] = (p >= c['threshold']).astype(int)
+        predictions['error'] = predictions.prediction != predictions.target
+        predictions.to_csv(out / f'{name}_predictions.csv', index=False)
+        predictions[predictions.error].assign(confidence=np.abs(p[predictions.error] - c['threshold'])).sort_values('confidence', ascending=False).to_csv(out / f'{name}_errors.csv', index=False)
+        fpr, tpr, _ = roc_curve(y, p); axes[0].plot(fpr, tpr, label=name)
+        precision, recall, _ = precision_recall_curve(y, p); axes[1].plot(recall, precision, label=name)
+    for ax, title, xlabel, ylabel in zip(axes, ['ROC', 'Precision–recall'], ['False positive rate', 'Recall'], ['Recall', 'Precision']):
+        ax.set(title=title, xlabel=xlabel, ylabel=ylabel); ax.legend()
+    fig.tight_layout(); fig.savefig(out / 'curves.png'); plt.close(fig)
+    pd.DataFrame(results).to_csv(out / 'comparison.csv', index=False)
+    (out / 'comparison.json').write_text(json.dumps(results, indent=2))
+    report = ['# Held-out test evaluation', '',
+              f'Test images: {len(frame)}; melanoma cases: {int(frame.target.sum())}.',
+              f'Always-negative accuracy: {1 - frame.target.mean():.4f}; recall: 0.',
+              f'Split manifest SHA256: {fingerprint}', '',
+              'Thresholds and checkpoints were selected using validation data.', '']
+    for row in results:
+        report += [f"## {row['run']}", '',
+                   *[f'- {key}: {value}' for key, value in row.items()], '']
+    report += ['## Interpretation limits', '',
+               'One split and seed do not establish statistical superiority. Review exported errors and source images before drawing conclusions. Scores are uncalibrated; this is educational research, not clinical validation.']
+    (out / 'report.md').write_text('\n'.join(report))
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest='command', required=True)
+    prep = sub.add_parser('prepare'); prep.add_argument('--csv', default='data/train.csv'); prep.add_argument('--out', default='results/splits')
+    training = sub.add_parser('train')
+    training.add_argument('--model', choices=['cnn', 'resnet18'], required=True)
+    training.add_argument('--epochs', type=int, default=20); training.add_argument('--patience', type=int, default=5)
+    training.add_argument('--lr', type=float, default=1e-4); training.add_argument('--size', type=int, default=224)
+    training.add_argument('--unweighted', action='store_true'); training.add_argument('--no-augment', action='store_true')
+    evaluation = sub.add_parser('evaluate'); evaluation.add_argument('--runs', nargs='+', required=True)
+    for p in [training, evaluation]:
+        p.add_argument('--splits', default='results/splits'); p.add_argument('--images', default='data/jpeg/train')
+        p.add_argument('--batch-size', type=int, default=32); p.add_argument('--out', required=True)
+    args = parser.parse_args()
+    if args.command == 'prepare':
+        print(json.dumps(prepare(args.csv, args.out), indent=2))
+    elif args.command == 'train':
+        train(args)
+    else:
+        evaluate(args)
+
+if __name__ == '__main__':
+    main()
