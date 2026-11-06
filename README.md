@@ -45,3 +45,9 @@ The dependency-free static dashboard is `web/index.html`; `vercel.json` sets its
 ## Report and presentation
 
 See `report/OUTLINE.md` for the evidence checklist and slide plan. Complete findings only after the real runs. This is educational research, not a clinically validated diagnostic system.
+
+## Reliability safeguards
+
+Training and evaluation publish their output folder only after the command succeeds. Failed runs clean up temporary artifacts and can be retried with the same destination; completed runs remain protected from overwriting. Training sampler order has a dedicated seed so model initialization does not change the image order. Checkpoints copy model tensors to CPU without moving the live optimizer's parameters. Validation predictions retain image and patient IDs for traceability.
+
+Invalid epoch/batch/patience values, learning rates, image sizes, model names, incomplete split manifests, non-finite losses and invalid probabilities fail with explicit errors. Checkpoint hashes are computed in chunks to avoid loading a second full copy into memory.
