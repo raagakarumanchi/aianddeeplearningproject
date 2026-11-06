@@ -3,6 +3,9 @@ import argparse
 import hashlib
 import json
 import random
+import math
+import tempfile
+from functools import wraps
 from pathlib import Path
 
 import numpy as np
@@ -20,7 +23,52 @@ from torchvision import models, transforms
 SEED = 42
 
 def digest(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    checksum = hashlib.sha256()
+    with Path(path).open('rb') as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            checksum.update(chunk)
+    return checksum.hexdigest()
+
+def atomic_output(function):
+    """Publish complete runs only; failed runs leave the destination retryable."""
+    @wraps(function)
+    def wrapped(args):
+        destination = Path(args.out)
+        if destination.exists():
+            raise FileExistsError(f'Output already exists: {destination}')
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='.pending-', dir=destination.parent) as temporary:
+            staged = argparse.Namespace(**vars(args))
+            staged.out = str(Path(temporary) / 'artifacts')
+            result = function(staged)
+            config_path = Path(staged.out) / 'config.json'
+            if config_path.exists():
+                config = json.loads(config_path.read_text())
+                config['out'] = str(destination)
+                config_path.write_text(json.dumps(config, indent=2))
+            Path(staged.out).rename(destination)
+        return result
+    return wrapped
+
+
+def validate_options(args):
+    for name in ['batch_size', 'epochs', 'patience']:
+        value = getattr(args, name, 1)
+        if not isinstance(value, int) or value < 1:
+            raise ValueError(f'{name} must be a positive integer')
+    if getattr(args, 'size', 224) < 32:
+        raise ValueError('Image size must be at least 32')
+    lr = getattr(args, 'lr', 1e-4)
+    if not math.isfinite(lr) or lr <= 0:
+        raise ValueError('Learning rate must be finite and positive')
+
+
+def validate_predictions(y, p):
+    if y.ndim != 1 or p.shape != y.shape or set(y) != {0, 1}:
+        raise ValueError('Expected matching one-dimensional arrays with both target classes')
+    if not np.isfinite(p).all() or ((p < 0) | (p > 1)).any():
+        raise ValueError('Predictions must be finite probabilities in [0, 1]')
+
 
 def prepare(csv, out):
     """Split all metadata before image availability checks; never silently drop images."""
@@ -34,6 +82,8 @@ def prepare(csv, out):
         raise ValueError('Missing IDs/labels or duplicate image IDs')
     if set(df.target) != {0, 1}:
         raise ValueError('Expected binary labels 0 and 1')
+    if df.patient_id.nunique() < 10:
+        raise ValueError('Need at least 10 patients for the fixed 10-fold protocol')
     # 10 grouped folds: 7 training, 1 validation, 2 test, approximately by images.
     folds = np.full(len(df), -1)
     splitter = StratifiedGroupKFold(10, shuffle=True, random_state=SEED)
@@ -58,6 +108,8 @@ def prepare(csv, out):
 
 def verify(splits):
     manifest = json.loads((Path(splits) / 'manifest.json').read_text())
+    if set(manifest.get('splits', {})) != {'train', 'val', 'test'}:
+        raise ValueError('Manifest must contain exactly train, val and test')
     for name, spec in manifest['splits'].items():
         if digest(Path(splits) / f'{name}.csv') != spec['sha256']:
             raise ValueError('Frozen split modified')
@@ -90,13 +142,16 @@ def build_model(name, pretrained=False):
             nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
             nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.AdaptiveAvgPool2d(1),
             nn.Flatten(), nn.Dropout(.3), nn.Linear(64, 1))
+    if name != 'resnet18':
+        raise ValueError(f'Unknown model: {name}')
     model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT if pretrained else None)
     model.fc = nn.Linear(model.fc.in_features, 1)
     return model
 
 def loader(frame, args, train=False):
     return DataLoader(Lesions(frame, args.images, args.size, train and not args.no_augment),
-                      batch_size=args.batch_size, shuffle=train, num_workers=0)
+                      batch_size=args.batch_size, shuffle=train, num_workers=0,
+                      generator=torch.Generator().manual_seed(SEED))
 
 def predict(model, batches, device):
     model.eval()
@@ -105,9 +160,14 @@ def predict(model, batches, device):
         for x, y in batches:
             ys.extend(y.tolist())
             ps.extend(model(x.to(device)).flatten().sigmoid().cpu().tolist())
-    return np.array(ys), np.array(ps)
+    y, p = np.array(ys), np.array(ps)
+    validate_predictions(y, p)
+    return y, p
 
 def metrics(y, p, threshold):
+    validate_predictions(y, p)
+    if not math.isfinite(threshold) or not 0 <= threshold <= 1:
+        raise ValueError('Threshold must be finite and in [0, 1]')
     pred = p >= threshold
     tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
     return dict(roc_auc=roc_auc_score(y, p), average_precision=average_precision_score(y, p),
@@ -115,7 +175,9 @@ def metrics(y, p, threshold):
                 recall=recall_score(y, pred, zero_division=0), specificity=float(tn / (tn + fp)),
                 f1=f1_score(y, pred, zero_division=0), tn=int(tn), fp=int(fp), fn=int(fn), tp=int(tp))
 
+@atomic_output
 def train(args):
+    validate_options(args)
     fingerprint = verify(args.splits)
     random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
     if torch.cuda.is_available():
@@ -129,7 +191,7 @@ def train(args):
     model = build_model(args.model, args.model != 'cnn').to(device)
     labels = frames['train'].target
     weight = (len(labels) - labels.sum()) / labels.sum() if not args.unweighted else 1.
-    criterion = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(weight, device=device))
+    criterion = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(weight, dtype=torch.float32, device=device))
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     out.mkdir(parents=True)
     best, stale, history = -1., 0, []
@@ -138,6 +200,8 @@ def train(args):
         for x, y in batches['train']:
             optimizer.zero_grad()
             loss = criterion(model(x.to(device)).flatten(), y.to(device))
+            if not torch.isfinite(loss):
+                raise ValueError('Non-finite training loss; check inputs and learning rate')
             loss.backward(); optimizer.step()
             loss_sum += loss.item() * len(y)
         y, p = predict(model, batches['val'], device)
@@ -146,7 +210,9 @@ def train(args):
         print(history[-1], flush=True)
         if score > best:
             best, stale = score, 0
-            torch.save(model.cpu().state_dict(), out / 'model.pt'); model.to(device)
+            # Copy tensors without moving parameters referenced by the optimizer.
+            torch.save({key: value.detach().cpu() for key, value in model.state_dict().items()},
+                       out / 'model.pt')
         else:
             stale += 1
         if stale >= args.patience:
@@ -161,9 +227,13 @@ def train(args):
                   best_val_auc=best, model_sha256=digest(out / 'model.pt'))
     (out / 'config.json').write_text(json.dumps(config, indent=2))
     (out / 'history.json').write_text(json.dumps(history, indent=2))
-    pd.DataFrame({'target': y, 'probability': p}).to_csv(out / 'validation_predictions.csv', index=False)
+    predictions = frames['val'][['image_name', 'patient_id', 'target']].copy()
+    predictions['probability'] = p
+    predictions.to_csv(out / 'validation_predictions.csv', index=False)
 
+@atomic_output
 def evaluate(args):
+    validate_options(args)
     fingerprint = verify(args.splits)
     configs = [json.loads((Path(run) / 'config.json').read_text()) for run in args.runs]
     if len({c['model'] for c in configs}) < 2:
