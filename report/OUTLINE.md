@@ -10,6 +10,6 @@ Status: implementation prepared; training, final evaluation and scientific concl
 6. Final comparison: insert untouched test results table, confusion counts, ROC and PR curves. Include always-benign baseline, test prevalence, uncertainty and limits of one split/seed. Average precision is a PR summary, not trapezoidal PR-AUC.
 7. Error analysis: review source images for exported false positives/negatives. Include shared failures, representative examples and metadata breakdowns; label small-sample findings cautiously.
 8. Limitations: imbalance, dataset shift, label scope, demographic representation, uncalibrated scores and no clinical validation. Weighted-loss outputs are not calibrated clinical risk probabilities.
-9. Reproducibility: exact commands, manifest, checkpoint identities and deployment instructions.
+9. Reproducibility: exact commands, manifest, and checkpoint identities.
 
 Suggested 8-slide sequence: question; dataset and split; two architectures; training protocol; validation experiments; final comparison; error examples; limitations and next steps. Every result slide must link to a generated artifact. Until experiments finish, label results as pending rather than inserting plausible scores.
