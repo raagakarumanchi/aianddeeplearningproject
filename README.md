@@ -1,6 +1,10 @@
 # Skin lesion classification: CNN vs transfer learning
 
-Runnable continuation of `code/ISIC2020_part1.ipynb`. The original notebook is retained as exploratory work. Use this pipeline for the final comparison; its saved split supersedes the notebook's on-the-fly split.
+Course project for STAT UN3108: Applied Deep Learning and AI. Compare a custom CNN with ImageNet-pretrained ResNet18 on the SIIM–ISIC 2020 melanoma label. This is educational research, not a clinically validated diagnostic system.
+
+1. Does transfer learning improve held-out melanoma detection versus a CNN trained from scratch?
+2. How do training-set class weights change malignant recall on this imbalanced label?
+3. How do augmentation and learning rate change validation performance when the split and epoch budget stay fixed?
 
 ## Protocol
 
@@ -20,6 +24,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python -m unittest discover -s tests -v
+python tests/smoke_evaluation.py
 # Frozen results/splits is included. Only prepare if it is absent:
 # python -m skin_project.pipeline prepare
 python -m skin_project.pipeline train --model cnn --out results/cnn
@@ -37,10 +42,6 @@ Download competition JPEGs after accepting Kaggle access terms from https://www.
 Start with the two default runs. Before final evaluation, run validation-only ablations using unique directories: `--unweighted`, `--no-augment`, and learning rates `--lr 0.001` or `--lr 0.0001`. Keep image size, split and epoch budget identical. Predeclare the search budget and select candidates by validation ROC-AUC. Report that tuning budget.
 
 Training exports best weights, validation predictions, history and configuration. Final evaluation exports a comparison table/JSON, ROC and precision–recall curves, per-image probabilities and ranked errors with metadata. Review false positives and false negatives visually in the original images; do not infer causal explanations from correlations. Confusion counts are included in the table. No experimental performance is asserted until training and evaluation are executed.
-
-## Vercel visualization
-
-The dependency-free static dashboard is `web/index.html`; `vercel.json` sets its output directory. Import the repository in Vercel, select framework **Other**, leave the build command empty, and deploy the `web` directory. Load `results/final/comparison.json` through the dashboard's file picker to visualize the real comparison. The JSON stays in the browser. The dashboard is a research-results viewer; GPU training and PyTorch inference run separately, not inside Vercel functions. Deployment requires your connected Vercel account and has not been performed by this implementation.
 
 ## Report and presentation
 
