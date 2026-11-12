@@ -35,6 +35,20 @@ Download the competition JPEGs after accepting the Kaggle access terms: https://
 
 Place images at `data/jpeg/train/<image_name>.jpg`. Missing images stop the run. They are never dropped silently. Pretrained ResNet weights need a network connection the first time they are downloaded. CUDA is used when it is available; otherwise training runs on CPU and is slow. Results may differ across devices.
 
+## What else we need to include
+
+The instructor wants us to train the CNN on real images from two or three published skin-cancer datasets, and to use that as a check on real-world accuracy. We already have one of them. We still need to add the other two and write them up. Here is the version we should both follow.
+
+Keep SIIM–ISIC 2020 as the main training set and as the test that matches the training images. Do not rebuild `results/splits/`. One of us downloads the JPEGs, the other gets the environment and tests running, then we each train one model.
+
+Add HAM10000 (Tschandl, Rosendahl, and Kittler, 2018) as extra training images. It is also dermoscopic. Map the melanoma class to `1` and the other classes to `0`. Before we train on it, drop any image that is already in our ISIC test split. HAM10000 overlaps the ISIC archive, and we do not want test pictures in the training set.
+
+Add PAD-UFES-20 (Pacheco et al., 2020) as the real-world test. These are phone photos, not dermoscopic images, so they are a different kind of picture from ISIC. Map melanoma to `1` and the other classes to `0`. Use the whole set for testing only. Neither of us trains on it.
+
+When we write the results, we need both numbers. The ISIC test is how the CNN does on images like the ones it trained on. PAD-UFES-20 is how it does when the camera and the source change. If that second score is worse, that is a real finding, and it is not a claim that the model can diagnose anyone.
+
+The code does not load these extra sets yet. Each one needs its own folder and a CSV with `image_name`, `patient_id`, and `target`. One of us prepares HAM10000 and the overlap check. The other prepares PAD-UFES-20 and the external test. We train the CNN on ISIC, then again on ISIC plus the HAM10000 images that are not in the ISIC test, and we run both checkpoints on the ISIC test and on PAD-UFES-20. Download each dataset under its own license.
+
 ## Data preparation
 
 `prepare` only needs the metadata CSV. The frozen split is already in `results/splits`. Run `prepare` only if that directory is absent. Do not regenerate the split after looking at test results. Copy `manifest.json` with the experiment artifacts.
