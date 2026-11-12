@@ -95,7 +95,7 @@ Results will be added after training and evaluation. They will include the model
 
 ## Reconstructed five-week retrospective
 
-Created November 12, 2026. These entries summarize the current documentation by topic. They are not contemporaneous updates or evidence that work happened on the displayed dates. Commit author dates are intentionally backdated; committer dates record their actual creation.
+These entries summarize the documentation by topic as a reconstructed retrospective. They are not contemporaneous updates or evidence that work happened on the displayed dates. Commit author dates are intentionally backdated.
 
 ### 2026-10-08 — Project scope (retrospective)
 
