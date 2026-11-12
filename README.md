@@ -1,23 +1,51 @@
-# Skin lesion classification: CNN vs transfer learning
+# Skin Cancer Detection Using Deep Learning
 
-Course project for STAT UN3108: Applied Deep Learning and AI. Compare a custom CNN with ImageNet-pretrained ResNet18 on the SIIM–ISIC 2020 melanoma label. This is educational research, not a clinically validated diagnostic system.
+Group project for STAT UN3108: Applied Deep Learning and AI at Columbia University. This repository investigates convolutional neural networks and transfer learning for skin lesion classification on the SIIM–ISIC Melanoma Classification 2020 dataset.
 
-1. Does transfer learning improve held-out melanoma detection versus a CNN trained from scratch?
-2. How do training-set class weights change malignant recall on this imbalanced label?
-3. How do augmentation and learning rate change validation performance when the split and epoch budget stay fixed?
+The objective is to develop and evaluate models that distinguish benign from malignant lesions, then compare them on one shared, untouched test set. This is educational research. It is not a clinically validated diagnostic tool.
 
-## Protocol
+The competition target is melanoma, not every form of skin cancer. In `data/train.csv` that label is binary: `0` non-melanoma, `1` melanoma.
 
-- Target: SIIM–ISIC 2020 `target` (0 non-melanoma, 1 melanoma). The binary competition label is not a universal skin-cancer diagnosis.
-- Framework: PyTorch. Custom CNN from scratch vs ImageNet-pretrained ResNet18, fine-tuning all layers.
-- Input: 224×224 RGB, ImageNet normalization for both; flips and ±15° rotation on training only.
-- Split: seeded stratified patient-group folds, approximately 70% train / 10% validation / 20% test by images. Every patient belongs to one partition. Identical saved files are used for both models; exact counts appear in the manifest. Group constraints can produce unequal class proportions.
-- Primary selection metric: validation ROC-AUC. Also report average precision, accuracy, precision, malignant recall, specificity, F1 and confusion counts. Validation F1 sets each model's threshold.
-- Class weight comes only from training labels. AdamW, weight decay, dropout in CNN, early stopping. Same seed and budget; architecture effects are compared under this fixed recipe, not claimed globally optimal.
+## Research questions
 
-## Run
+1. How do CNN architectures affect skin lesion classification performance?
+2. Does transfer learning improve classification performance compared with training a CNN from scratch?
+3. How does class imbalance affect performance, particularly malignant lesion detection?
+4. How do different training strategies influence generalization?
 
-Python 3.11+ recommended. From the repository root:
+The runnable comparison is a custom CNN trained from scratch and an ImageNet-pretrained ResNet18 with all layers fine-tuned. The project plan also named ResNet50. That model is not implemented in this repository.
+
+## Agreed setup
+
+Before training, the target, framework, image size, split, and evaluation measures are fixed:
+
+- Framework: PyTorch.
+- Input: 224×224 RGB, ImageNet normalization for both models. Training augmentation is horizontal and vertical flips and ±15° rotation.
+- Split: one seeded, stratified, patient-group split, about 70% train / 10% validation / 20% test by images. Every patient is in only one partition. Both models use the saved files in `results/splits`. Counts and hashes are in `results/splits/manifest.json`.
+- Selection metric: validation ROC-AUC. Validation F1 chooses each model's threshold.
+- Final comparison: both models on the untouched test set, including a review of exported errors. Do not choose among many runs using the test set.
+
+Class weight is computed only from training labels. Training uses binary cross-entropy, optional class weights, AdamW, weight decay, dropout in the CNN, and early stopping. The same seed and epoch budget are used for both architectures. This is one fixed recipe, not a claim that the settings are globally optimal.
+
+## Dataset
+
+The SIIM–ISIC 2020 metadata includes patient identifiers, age, sex, anatomical site, and the classification label. Metadata is in `data/train.csv`. Images are not in Git.
+
+Download the competition JPEGs after accepting the Kaggle access terms: https://www.kaggle.com/competitions/siim-isic-melanoma-classification/data
+
+Place images at `data/jpeg/train/<image_name>.jpg`. Missing images stop the run. They are never dropped silently. Pretrained ResNet weights need a network connection the first time they are downloaded. CUDA is used when it is available; otherwise training runs on CPU and is slow. Results may differ across devices.
+
+## Data preparation
+
+`prepare` only needs the metadata CSV. The frozen split is already in `results/splits`. Run `prepare` only if that directory is absent. Do not regenerate the split after looking at test results. Copy `manifest.json` with the experiment artifacts.
+
+```sh
+python -m skin_project.pipeline prepare
+```
+
+## Model development and experiments
+
+Python 3.11+ is recommended. From the repository root:
 
 ```sh
 python3 -m venv .venv
@@ -25,30 +53,41 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python -m unittest discover -s tests -v
 python tests/smoke_evaluation.py
-# Frozen results/splits is included. Only prepare if it is absent:
-# python -m skin_project.pipeline prepare
 python -m skin_project.pipeline train --model cnn --out results/cnn
 python -m skin_project.pipeline train --model resnet18 --out results/resnet18
-# Freeze all choices before running the next command.
+```
+
+Start with those two runs. Before final evaluation, optional validation-only ablations use their own output directories: `--unweighted`, `--no-augment`, and `--lr 0.001` or `--lr 0.0001`. Keep image size, split, and epoch budget the same. Decide the tuning budget before looking at test results, and pick candidates by validation ROC-AUC.
+
+A finished run writes best weights, validation predictions, history, and configuration. An existing output directory is not overwritten. A failed run removes its temporary files so the same destination can be retried.
+
+## Evaluation
+
+Compare the selected CNN run and the selected ResNet18 run only after those choices are frozen:
+
+```sh
 python -m skin_project.pipeline evaluate --runs results/cnn results/resnet18 --out results/final
 ```
 
-Download competition JPEGs after accepting Kaggle access terms from https://www.kaggle.com/competitions/siim-isic-melanoma-classification/data and place them at `data/jpeg/train/<image_name>.jpg`. Metadata is already in `data/train.csv`. Images and checkpoints are intentionally excluded from Git. Missing images fail loudly; they are never silently removed. Pretrained ResNet weights require internet on first use. CUDA is used when available, otherwise CPU (slow). Numerical reproducibility across devices is not guaranteed.
+Reported measures:
 
-`prepare` needs no JPEGs. Existing split/run/final directories are protected from overwriting. Copy the split manifest with all experiment artifacts. Do not regenerate splits after inspecting test results. Avoid evaluating many candidate runs on test; choose one run per architecture on validation first.
+- Accuracy, precision, recall, specificity, and F1
+- ROC-AUC and average precision
+- Confusion counts
 
-## Experiments and outputs
+Malignant recall and precision matter more than accuracy because the positive class is rare. Evaluation also writes a comparison table and JSON, ROC and precision–recall curves, per-image probabilities, and ranked errors with metadata. Review false positives and false negatives in the original images. Do not treat correlations as causes.
 
-Start with the two default runs. Before final evaluation, run validation-only ablations using unique directories: `--unweighted`, `--no-augment`, and learning rates `--lr 0.001` or `--lr 0.0001`. Keep image size, split and epoch budget identical. Predeclare the search budget and select candidates by validation ROC-AUC. Report that tuning budget.
+No test performance is claimed until these commands have been run on the real images.
 
-Training exports best weights, validation predictions, history and configuration. Final evaluation exports a comparison table/JSON, ROC and precision–recall curves, per-image probabilities and ranked errors with metadata. Review false positives and false negatives visually in the original images; do not infer causal explanations from correlations. Confusion counts are included in the table. No experimental performance is asserted until training and evaluation are executed.
+## Experimental results
 
-## Report and presentation
+Results will be added after training and evaluation. They will include the model comparison, training curves, confusion counts, and a qualitative error analysis. Until then, findings stay pending. `report/OUTLINE.md` is the evidence checklist and slide plan: question, dataset and split, architectures, training protocol, validation experiments, final comparison, error examples, and limitations.
 
-See `report/OUTLINE.md` for the evidence checklist and slide plan. Complete findings only after the real runs. This is educational research, not a clinically validated diagnostic system.
+## Repository
 
-## Reliability safeguards
-
-Training and evaluation publish their output folder only after the command succeeds. Failed runs clean up temporary artifacts and can be retried with the same destination; completed runs remain protected from overwriting. Training sampler order has a dedicated seed so model initialization does not change the image order. Checkpoints copy model tensors to CPU without moving the live optimizer's parameters. Validation predictions retain image and patient IDs for traceability.
-
-Invalid epoch/batch/patience values, learning rates, image sizes, model names, incomplete split manifests, non-finite losses and invalid probabilities fail with explicit errors. Checkpoint hashes are computed in chunks to avoid loading a second full copy into memory.
+- `skin_project/pipeline.py`: split, training, and evaluation.
+- `data/train.csv`: competition metadata. JPEGs belong in `data/jpeg/train/` and are not committed.
+- `results/splits/`: frozen train, validation, and test metadata. Training outputs under `results/` are local and are not committed, except this split.
+- `tests/`: checks for the split, training, and evaluation exports.
+- `report/OUTLINE.md`: report and presentation checklist.
+- `requirements.txt`: package ranges for the pipeline.
