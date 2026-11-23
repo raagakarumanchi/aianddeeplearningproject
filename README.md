@@ -91,3 +91,24 @@ Results will be added after training and evaluation. They will include the model
 - `tests/`: checks for the split, training, and evaluation exports.
 - `report/OUTLINE.md`: report and presentation checklist.
 - `requirements.txt`: package ranges for the pipeline.
+
+## Follow-up experiment: longer ResNet18 training
+
+We trained an ImageNet-pretrained ResNet18 for up to 10 epochs with the same SIIM–ISIC patient splits, seed, and preprocessing as the two-epoch baseline. The best checkpoint was at epoch 9, selected by validation average precision.
+
+| ResNet18 run | Validation average precision | Validation ROC-AUC | Recall | Precision |
+| --- | ---: | ---: | ---: | ---: |
+| Two-epoch baseline | 0.104 | 0.855 | 17.2% | 15.4% |
+| Longer run, epoch 9 checkpoint | 0.121 | 0.858 | 37.9% | 13.4% |
+
+Recall and precision are measured at each model's validation-selected threshold. These results use the validation split. Held-out test results in the baseline section come from the original two-epoch runs.
+
+See the [training settings](results/resnet18-long/config.json) and [epoch history](results/resnet18-long/history.json).
+
+To reproduce the longer run, use the saved splits and the JPEG layout documented above:
+
+```sh
+python -m skin_project.pipeline train --model resnet18 --epochs 10 --patience 5 \
+  --checkpoint-metric val_average_precision --out results/rerun-resnet18-long
+```
+
