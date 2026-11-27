@@ -1,4 +1,4 @@
-# Skin Cancer Detection Using Deep Learning
+# Lesion Lab: Melanoma Classification with Deep Learning
 
 Group project for STAT UN3108: Applied Deep Learning and AI at Columbia University. This repository investigates convolutional neural networks and transfer learning for skin lesion classification on the SIIM–ISIC Melanoma Classification 2020 dataset.
 
