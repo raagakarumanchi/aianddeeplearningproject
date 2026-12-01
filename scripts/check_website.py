@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "website"
+EVALUATION_ROUTE = "/api/evaluation"
 
 class Page(HTMLParser):
     def __init__(self):
@@ -34,6 +35,7 @@ class Page(HTMLParser):
                 self.refs.append(attrs[attr])
 
 def main():
+    saved = json.loads((ROOT / "results/splits/evaluation/comparison.json").read_text())
     for path in SITE.glob("*.html"):
         page = Page()
         page.feed(path.read_text())
@@ -44,25 +46,37 @@ def main():
                 continue
             if not url.path:
                 assert url.fragment in page.ids, ref
-            else:
+            elif url.path != EVALUATION_ROUTE or path.name != "index.html":
                 target = SITE / url.path.lstrip("/")
                 if url.path == "/":
                     target = SITE / "index.html"
                 assert target.is_file(), ref
         if path.name == "index.html":
             assert page.description
+            assert EVALUATION_ROUTE in page.refs
             assert page.models == {"cnn", "resnet18"}
             assert {"main", "method", "models", "results", "model-name", "model-tag", "model-description", "model-detail"} <= page.ids
             text = path.read_text()
             assert 'data-results="baseline"' in text
-            saved = json.loads((ROOT / "results/splits/evaluation/comparison.json").read_text())
             for result in saved:
                 assert format(result["roc_auc"], ".3f") in text
                 assert format(result["average_precision"], ".3f") in text
     config = json.loads((ROOT / "vercel.json").read_text())
-    assert config["outputDirectory"] == "website"
-    assert config["framework"] is None
-    assert config["buildCommand"] == config["installCommand"] == ""
+    assert set(config["services"]) == {"web", "evaluation"}
+    assert config["rewrites"] == [{"source": "/(.*)", "destination": {"service": "web"}}]
+    web = config["services"]["web"]
+    evaluation = config["services"]["evaluation"]
+    assert web["root"] == "website"
+    assert evaluation["root"] == "services/evaluation"
+    assert web["bindings"] == [
+        {"type": "service", "service": "evaluation", "format": "url", "env": "EVALUATION_URL"}
+    ]
+    for service in config["services"].values():
+        assert service["framework"] == "fastapi" and service["entrypoint"] == "main:app"
+        assert (ROOT / service["root"] / "main.py").is_file()
+        assert (ROOT / service["root"] / "requirements.txt").is_file()
+    packaged = json.loads((ROOT / evaluation["root"] / "baseline.json").read_text())
+    assert packaged == saved, "Evaluation service results differ from the frozen comparison."
     assert (SITE / "404.html").is_file()
     print("Website references, model hooks, metadata, and Vercel configuration passed.")
 
