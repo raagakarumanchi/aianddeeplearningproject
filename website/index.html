@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Lesion Lab compares a custom CNN and ResNet18 on held-out melanoma images from SIIM–ISIC 2020.">
+    <meta name="description" content="Lesion Lab is a Columbia STAT UN3108 course demo comparing a custom CNN and ResNet18 on held-out melanoma images.">
     <meta name="theme-color" content="#d9e2ea">
-    <title>Lesion Lab</title>
+    <title>Lesion Lab · Columbia STAT UN3108 demo</title>
     <link rel="icon" href="/logo.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +15,9 @@
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <p class="demo-banner">
+      Course demo · Columbia University · STAT UN3108 Applied Deep Learning and AI · Educational only, not a diagnostic tool
+    </p>
 
     <header class="top">
       <a class="mark" href="/" aria-label="Lesion Lab home">
@@ -22,6 +25,7 @@
         <span>Lesion Lab</span>
       </a>
       <nav aria-label="Main">
+        <a href="#try">Try it</a>
         <a href="#why">Why</a>
         <a href="#results">Results</a>
         <a href="#models">Models</a>
@@ -39,10 +43,66 @@
           <div class="core" data-core></div>
         </div>
         <div class="hero-copy">
-          <p class="kicker">Columbia · STAT UN3108</p>
+          <p class="kicker">Columbia · STAT UN3108 course demo</p>
           <h1 id="hero-title">Lesion Lab</h1>
-          <p class="lede">Two architectures. One untouched test set.</p>
-          <a class="cta" href="#why">Why this matters</a>
+          <p class="lede">Upload a lesion photo and compare our CNN and ResNet18 scores.</p>
+          <a class="cta" href="#try">Try the demo</a>
+        </div>
+      </section>
+
+      <section id="try" class="panel try" aria-labelledby="try-title" data-demo>
+        <div class="panel-head">
+          <h2 id="try-title">Try the demo</h2>
+          <p>Course demo only · scores use validation-selected thresholds</p>
+        </div>
+
+        <div class="try-grid">
+          <form class="try-form" id="demo-form">
+            <label class="drop" data-drop for="demo-file">
+              <input id="demo-file" name="image" type="file" accept="image/*" required>
+              <span class="drop-title">Drop a lesion image</span>
+              <span class="drop-note">or click to upload · JPG/PNG · max 8MB</span>
+            </label>
+
+            <div class="try-controls">
+              <div class="try-models" role="group" aria-label="Demo model">
+                <button type="button" class="lens-button" data-demo-model="cnn" aria-pressed="false">Custom CNN</button>
+                <button type="button" class="lens-button" data-demo-model="resnet18" aria-pressed="true">ResNet18</button>
+              </div>
+              <button type="submit" class="cta cta-plain" id="demo-run">Score image</button>
+            </div>
+
+            <div class="try-actions">
+              <button type="button" class="text-link" data-sample="/assets/melanoma-nci.jpg">Use NCI sample photo</button>
+              <a class="text-link" href="/api/evaluation">Aggregate JSON</a>
+            </div>
+          </form>
+
+          <aside class="try-result" aria-live="polite">
+            <img class="try-preview" id="demo-preview" alt="Selected upload preview" hidden>
+            <p class="try-status" id="demo-status">Choose a model, upload a photo, and run the course demo.</p>
+            <dl class="try-metrics" id="demo-metrics" hidden>
+              <div>
+                <dt>Model</dt>
+                <dd id="demo-model-name">ResNet18</dd>
+              </div>
+              <div>
+                <dt>Probability</dt>
+                <dd id="demo-probability">—</dd>
+              </div>
+              <div>
+                <dt>Threshold</dt>
+                <dd id="demo-threshold">—</dd>
+              </div>
+              <div>
+                <dt>Decision</dt>
+                <dd id="demo-decision">—</dd>
+              </div>
+            </dl>
+            <p class="note" id="demo-disclaimer">
+              Demo for Columbia STAT UN3108. Not a medical diagnosis.
+            </p>
+          </aside>
         </div>
       </section>
 
@@ -286,7 +346,7 @@
     </main>
 
     <footer class="foot">
-      <p>Educational research. Not a diagnostic tool.</p>
+      <p>Columbia STAT UN3108 course demo · Educational research · Not a diagnostic tool.</p>
       <a href="https://github.com/raagakarumanchi/aianddeeplearningproject">Repository</a>
     </footer>
   </body>

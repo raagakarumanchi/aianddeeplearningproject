@@ -58,6 +58,16 @@ p {
   margin: 0;
 }
 
+.demo-banner {
+  margin: 0;
+  padding: 0.55rem 1rem;
+  background: #152029;
+  color: #f5f8fb;
+  text-align: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
 .skip {
   position: absolute;
   left: 1rem;
@@ -246,6 +256,128 @@ nav a:hover {
   margin: 0 auto;
   padding: 4.5rem 0;
   border-top: 1px solid var(--line);
+}
+
+.try-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 1.2rem;
+  align-items: stretch;
+}
+
+.try-form,
+.try-result {
+  border: 1px solid var(--line);
+  background: rgba(245, 248, 251, 0.72);
+  padding: 1.2rem;
+}
+
+.drop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 0.35rem;
+  min-height: 220px;
+  border: 1px dashed rgba(21, 32, 41, 0.28);
+  cursor: pointer;
+  text-align: center;
+  padding: 1.5rem;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.drop.is-hot {
+  border-color: var(--lead);
+  background: rgba(47, 111, 106, 0.08);
+}
+
+.drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.drop-title {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+}
+
+.drop-note {
+  color: var(--mute);
+  font-size: 0.9rem;
+}
+
+.try-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+.try-models {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.try-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.4rem;
+  margin-top: 1rem;
+}
+
+.text-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.try-preview {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  margin-bottom: 1rem;
+}
+
+.try-status {
+  margin: 0 0 1rem;
+  color: var(--mute);
+}
+
+.try-metrics {
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.try-metrics div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line);
+}
+
+.try-metrics dt {
+  color: var(--mute);
+}
+
+.try-metrics dd {
+  margin: 0;
+  font-family: var(--display);
+  letter-spacing: -0.03em;
+  text-align: right;
 }
 
 .why-scene {
@@ -944,7 +1076,8 @@ nav a:hover {
   .switcher,
   .rail,
   .grid-view,
-  .why-layout {
+  .why-layout,
+  .try-grid {
     grid-template-columns: 1fr;
   }
 

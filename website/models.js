@@ -275,8 +275,144 @@ function restartFactCycle() {
   }, 4200);
 }
 
+let demoModel = 'resnet18';
+let demoFile = null;
+
+function setDemoModel(name) {
+  if (!architectures[name]) return;
+  demoModel = name;
+  for (const button of document.querySelectorAll('[data-demo-model]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.demoModel === name));
+  }
+}
+
+function showDemoPreview(file) {
+  const preview = document.getElementById('demo-preview');
+  if (!preview || !file) return;
+  const url = URL.createObjectURL(file);
+  preview.hidden = false;
+  preview.onload = () => URL.revokeObjectURL(url);
+  preview.src = url;
+}
+
+function renderDemoResult(payload) {
+  const status = document.getElementById('demo-status');
+  const metrics = document.getElementById('demo-metrics');
+  const disclaimer = document.getElementById('demo-disclaimer');
+  if (disclaimer && payload.disclaimer) disclaimer.textContent = payload.disclaimer;
+
+  if (payload.status === 'weights_missing') {
+    if (status) status.textContent = payload.message;
+    if (metrics) metrics.hidden = true;
+    return;
+  }
+
+  if (status) {
+    status.textContent = payload.decision || 'Demo score ready.';
+  }
+  if (metrics) metrics.hidden = false;
+  const modelName = document.getElementById('demo-model-name');
+  const probability = document.getElementById('demo-probability');
+  const threshold = document.getElementById('demo-threshold');
+  const decision = document.getElementById('demo-decision');
+  if (modelName) modelName.textContent = architectures[payload.model]?.name || payload.model;
+  if (probability) probability.textContent = Number(payload.probability).toFixed(3);
+  if (threshold) threshold.textContent = Number(payload.threshold).toFixed(3);
+  if (decision) {
+    decision.textContent = payload.above_threshold ? 'Above threshold' : 'Below threshold';
+  }
+}
+
+async function runDemo(event) {
+  event.preventDefault();
+  const status = document.getElementById('demo-status');
+  const metrics = document.getElementById('demo-metrics');
+  const run = document.getElementById('demo-run');
+  if (!demoFile) {
+    if (status) status.textContent = 'Upload an image first, or use the NCI sample photo.';
+    return;
+  }
+  if (metrics) metrics.hidden = true;
+  if (status) status.textContent = 'Scoring with the course demo model…';
+  if (run) run.disabled = true;
+
+  const body = new FormData();
+  body.append('model', demoModel);
+  body.append('image', demoFile, demoFile.name || 'upload.jpg');
+
+  try {
+    const response = await fetch('/api/predict', { method: 'POST', body });
+    const payload = await response.json();
+    if (!response.ok && !payload.status) {
+      throw new Error(payload.detail || 'Demo request failed');
+    }
+    renderDemoResult(payload);
+  } catch (error) {
+    if (status) {
+      status.textContent = error.message || 'Demo request failed. Is the inference service running?';
+    }
+  } finally {
+    if (run) run.disabled = false;
+  }
+}
+
+function setupDemo() {
+  const form = document.getElementById('demo-form');
+  const input = document.getElementById('demo-file');
+  const drop = document.querySelector('[data-drop]');
+  if (!form || !input) return;
+
+  setDemoModel(demoModel);
+  form.addEventListener('submit', runDemo);
+  input.addEventListener('change', () => {
+    demoFile = input.files && input.files[0] ? input.files[0] : null;
+    if (demoFile) showDemoPreview(demoFile);
+  });
+
+  if (drop) {
+    for (const type of ['dragenter', 'dragover']) {
+      drop.addEventListener(type, (event) => {
+        event.preventDefault();
+        drop.classList.add('is-hot');
+      });
+    }
+    for (const type of ['dragleave', 'drop']) {
+      drop.addEventListener(type, (event) => {
+        event.preventDefault();
+        drop.classList.remove('is-hot');
+      });
+    }
+    drop.addEventListener('drop', (event) => {
+      const file = event.dataTransfer && event.dataTransfer.files[0];
+      if (!file) return;
+      demoFile = file;
+      showDemoPreview(file);
+    });
+  }
+
+  for (const button of document.querySelectorAll('[data-sample]')) {
+    button.addEventListener('click', async () => {
+      const status = document.getElementById('demo-status');
+      try {
+        const response = await fetch(button.dataset.sample);
+        const blob = await response.blob();
+        demoFile = new File([blob], 'melanoma-nci.jpg', { type: blob.type || 'image/jpeg' });
+        showDemoPreview(demoFile);
+        if (status) status.textContent = 'NCI sample loaded. Click Score image to run the demo.';
+      } catch (error) {
+        if (status) status.textContent = 'Could not load the sample photo.';
+      }
+    });
+  }
+}
+
 function setupInteractions() {
   document.addEventListener('click', (event) => {
+    const demo = event.target.closest('[data-demo-model]');
+    if (demo) {
+      setDemoModel(demo.dataset.demoModel);
+      return;
+    }
     const fact = event.target.closest('[data-fact]');
     if (fact) {
       setFact(Number(fact.dataset.fact), { user: true });
@@ -299,6 +435,7 @@ function setupInteractions() {
 
 buildDotGrids();
 setupInteractions();
+setupDemo();
 setupParallax();
 observeCounts();
 setModel(activeModel);
