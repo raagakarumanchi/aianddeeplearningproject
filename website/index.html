@@ -30,18 +30,18 @@
     </header>
 
     <main id="main">
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="hero" aria-labelledby="hero-title" data-parallax>
         <div class="hero-field" aria-hidden="true">
           <div class="ring ring-a"></div>
           <div class="ring ring-b"></div>
           <div class="ring ring-c"></div>
-          <div class="core"></div>
+          <div class="core" data-core></div>
         </div>
         <div class="hero-copy">
           <p class="kicker">Columbia · STAT UN3108</p>
           <h1 id="hero-title">Lesion Lab</h1>
           <p class="lede">Two architectures. One untouched test set.</p>
-          <a class="cta" href="#results">See the held-out results</a>
+          <a class="cta" href="#results">Explore the tradeoff</a>
         </div>
       </section>
 
@@ -51,55 +51,110 @@
           <p>6,623 images · 116 melanoma · patient-disjoint</p>
         </div>
 
+        <div class="lens" role="tablist" aria-label="Compare by">
+          <button type="button" role="tab" class="lens-button" data-lens="ranking" aria-selected="true">Ranking</button>
+          <button type="button" role="tab" class="lens-button" data-lens="detection" aria-selected="false">Detection</button>
+          <button type="button" role="tab" class="lens-button" data-lens="alerts" aria-selected="false">False alarms</button>
+        </div>
+
+        <div class="stage" data-stage="ranking">
+          <div class="stage-copy" aria-live="polite">
+            <p class="stage-label" data-stage-label>Who ranks melanoma higher?</p>
+            <p class="stage-note" data-stage-note>ResNet18 leads on ROC-AUC and average precision.</p>
+          </div>
+
+          <div class="bars" data-bars aria-hidden="false">
+            <div class="bar-row" data-metric="roc_auc">
+              <span>ROC-AUC</span>
+              <div class="bar-track">
+                <div class="bar cnn" data-bar="cnn-roc" style="--value:0.724"></div>
+                <div class="bar resnet" data-bar="resnet-roc" style="--value:0.858"></div>
+              </div>
+              <div class="bar-vals">
+                <strong data-val="cnn-roc">0.724</strong>
+                <strong data-val="resnet-roc">0.858</strong>
+              </div>
+            </div>
+            <div class="bar-row" data-metric="average_precision">
+              <span>Avg precision</span>
+              <div class="bar-track">
+                <div class="bar cnn" data-bar="cnn-ap" style="--value:0.036"></div>
+                <div class="bar resnet" data-bar="resnet-ap" style="--value:0.121"></div>
+              </div>
+              <div class="bar-vals">
+                <strong data-val="cnn-ap">0.036</strong>
+                <strong data-val="resnet-ap">0.121</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-view" data-grid hidden>
+            <div class="grid-lane" data-focus="cnn">
+              <div class="grid-meta">
+                <strong>Custom CNN</strong>
+                <span data-grid-count="cnn">84 / 116</span>
+              </div>
+              <div class="dot-grid" data-dots="cnn" aria-hidden="true"></div>
+            </div>
+            <div class="grid-lane" data-focus="resnet18">
+              <div class="grid-meta">
+                <strong>ResNet18</strong>
+                <span data-grid-count="resnet18">18 / 116</span>
+              </div>
+              <div class="dot-grid" data-dots="resnet18" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="duel" role="group" aria-label="Model comparison">
-          <article class="lane">
+          <button type="button" class="lane" data-focus="cnn" aria-pressed="false">
             <h3>Custom CNN</h3>
             <dl>
               <div>
                 <dt>ROC-AUC</dt>
-                <dd>0.724</dd>
+                <dd data-count="0.724" data-format="decimal3">0.724</dd>
               </div>
               <div>
                 <dt>Avg precision</dt>
-                <dd>0.036</dd>
+                <dd data-count="0.036" data-format="decimal3">0.036</dd>
               </div>
               <div>
                 <dt>Detected</dt>
-                <dd>84<span>/116</span></dd>
+                <dd><span data-count="84" data-format="int">84</span><span>/116</span></dd>
               </div>
               <div>
                 <dt>False positives</dt>
-                <dd>2,585</dd>
+                <dd data-count="2585" data-format="int">2,585</dd>
               </div>
             </dl>
-          </article>
+          </button>
 
           <div class="vs" aria-hidden="true">vs</div>
 
-          <article class="lane lane-lead">
+          <button type="button" class="lane lane-lead" data-focus="resnet18" aria-pressed="true">
             <h3>ResNet18</h3>
             <dl>
               <div>
                 <dt>ROC-AUC</dt>
-                <dd>0.858</dd>
+                <dd data-count="0.858" data-format="decimal3">0.858</dd>
               </div>
               <div>
                 <dt>Avg precision</dt>
-                <dd>0.121</dd>
+                <dd data-count="0.121" data-format="decimal3">0.121</dd>
               </div>
               <div>
                 <dt>Detected</dt>
-                <dd>18<span>/116</span></dd>
+                <dd><span data-count="18" data-format="int">18</span><span>/116</span></dd>
               </div>
               <div>
                 <dt>False positives</dt>
-                <dd>100</dd>
+                <dd data-count="100" data-format="int">100</dd>
               </div>
             </dl>
-          </article>
+          </button>
         </div>
 
-        <p class="note">
+        <p class="note" data-insight>
           ResNet18 ranks better (+0.135 ROC-AUC). At validation-chosen thresholds, the CNN finds more melanomas and far more false positives.
         </p>
         <div class="links">
@@ -116,23 +171,37 @@
 
         <div class="switcher">
           <div class="tabs" role="group" aria-label="Choose an architecture">
-            <button type="button" class="model-button" data-model="cnn" aria-pressed="true" aria-controls="model-detail">
+            <button type="button" class="model-button" data-model="cnn" aria-pressed="false" aria-controls="model-detail">
               Custom CNN
             </button>
-            <button type="button" class="model-button" data-model="resnet18" aria-pressed="false" aria-controls="model-detail">
+            <button type="button" class="model-button" data-model="resnet18" aria-pressed="true" aria-controls="model-detail">
               ResNet18
             </button>
           </div>
 
           <article id="model-detail" class="model-detail" aria-live="polite" aria-atomic="true">
-            <span class="pill" id="model-tag">From scratch</span>
-            <h3 id="model-name">Custom CNN</h3>
-            <p id="model-description">Trained on lesion images only. A clean baseline for transfer learning.</p>
-            <ul class="specs">
+            <span class="pill" id="model-tag">ImageNet pretrained</span>
+            <h3 id="model-name">ResNet18</h3>
+            <p id="model-description">All layers fine-tuned on lesions. Asks whether transferred features beat learning from scratch.</p>
+            <ul class="specs" id="model-specs">
               <li>224 × 224 RGB</li>
               <li>AdamW · BCE</li>
               <li>Selected by val ROC-AUC</li>
             </ul>
+            <div class="mini-stats" aria-label="Held-out snapshot">
+              <div>
+                <span>ROC-AUC</span>
+                <strong id="model-roc">0.858</strong>
+              </div>
+              <div>
+                <span>Detected</span>
+                <strong id="model-detected">18/116</strong>
+              </div>
+              <div>
+                <span>False +</span>
+                <strong id="model-fp">100</strong>
+              </div>
+            </div>
           </article>
         </div>
       </section>
@@ -143,15 +212,15 @@
           <p>Freeze once. Evaluate once.</p>
         </div>
         <ol class="rail">
-          <li>
+          <li tabindex="0">
             <strong>Split</strong>
             <span>Seeded patient groups from SIIM–ISIC 2020</span>
           </li>
-          <li>
+          <li tabindex="0">
             <strong>Train</strong>
             <span>CNN from scratch · ResNet18 pretrained</span>
           </li>
-          <li>
+          <li tabindex="0">
             <strong>Test</strong>
             <span>Thresholds from validation F1 only</span>
           </li>
