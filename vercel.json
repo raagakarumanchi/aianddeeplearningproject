@@ -1,9 +1,33 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": "",
-  "installCommand": "",
-  "outputDirectory": "website",
+  "services": {
+    "web": {
+      "root": "website",
+      "framework": "fastapi",
+      "entrypoint": "main:app",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "evaluation",
+          "format": "url",
+          "env": "EVALUATION_URL"
+        }
+      ]
+    },
+    "evaluation": {
+      "root": "services/evaluation",
+      "framework": "fastapi",
+      "entrypoint": "main:app"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
+  ],
   "cleanUrls": true,
   "headers": [
     {
