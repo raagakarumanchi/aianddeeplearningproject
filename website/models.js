@@ -50,19 +50,27 @@ let factTimer = null;
 const prevalenceFacts = [
   {
     value: '1 in 5',
-    label: 'Americans develop skin cancer in their lifetime'
+    label: 'Americans develop skin cancer in their lifetime (AAD).'
   },
   {
     value: 'Most common',
-    label: 'cancer in the United States is skin cancer'
+    label: 'U.S. cancer type is skin cancer (CDC).'
   },
   {
     value: '1.57M',
-    label: 'people in the U.S. were living with melanoma in 2023'
+    label: 'people in the U.S. were living with melanoma in 2023 (SEER).'
   },
   {
     value: 'Most deaths',
-    label: 'from skin cancer are caused by melanoma'
+    label: 'from skin cancer are caused by melanoma (CDC).'
+  },
+  {
+    value: '22.3',
+    label: 'new melanoma cases per 100,000 people per year (SEER).'
+  },
+  {
+    value: '2.0',
+    label: 'melanoma deaths per 100,000 people per year (SEER).'
   }
 ];
 

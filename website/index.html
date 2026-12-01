@@ -26,10 +26,13 @@
       </a>
       <nav aria-label="Main">
         <a href="#try">Try it</a>
-        <a href="#why">Why</a>
+        <a href="#why">Background</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#dataset">Dataset</a>
         <a href="#results">Results</a>
         <a href="#models">Models</a>
         <a href="#method">Method</a>
+        <a href="#references">References</a>
         <a href="https://github.com/raagakarumanchi/aianddeeplearningproject">Code</a>
       </nav>
     </header>
@@ -147,17 +150,25 @@
               >
               <div class="scope-scan" aria-hidden="true"></div>
             </div>
-            <figcaption>NCI clinical photo · public domain</figcaption>
+            <figcaption>
+              Figure 1. Melanoma on skin.
+              National Cancer Institute / AV Number: AV-8500-3851; public domain.
+              <a href="https://commons.wikimedia.org/wiki/File:Melanoma.jpg">Source</a>.
+            </figcaption>
           </figure>
 
           <div class="why-story">
-            <p class="kicker">Context</p>
+            <p class="kicker">Background</p>
             <h2 id="why-title">Why it matters</h2>
-            <p class="why-lede">Melanoma is uncommon among skin cancers, yet it accounts for most skin-cancer deaths when detection is delayed.</p>
+            <p class="why-lede">
+              Skin cancer is the most common cancer in the United States.
+              Melanoma is less common than basal- and squamous-cell cancers, but it causes more deaths because it can metastasize.
+              <sup><a href="#ref-cdc-about">1</a></sup>
+            </p>
 
             <div class="fact-stage" aria-live="polite">
               <p class="fact-value" data-fact-value>1 in 5</p>
-              <p class="fact-label" data-fact-label>Americans develop skin cancer in their lifetime</p>
+              <p class="fact-label" data-fact-label>Americans develop skin cancer in their lifetime <sup><a href="#ref-aad">2</a></sup></p>
             </div>
 
             <div class="fact-dials" role="tablist" aria-label="Prevalence facts">
@@ -173,15 +184,134 @@
               <button type="button" class="fact-dial" role="tab" data-fact="3" aria-selected="false">
                 <span>04</span> Deadliness
               </button>
+              <button type="button" class="fact-dial" role="tab" data-fact="4" aria-selected="false">
+                <span>05</span> Incidence
+              </button>
+              <button type="button" class="fact-dial" role="tab" data-fact="5" aria-selected="false">
+                <span>06</span> Survival
+              </button>
             </div>
-
-            <p class="note why-sources">
-              <a href="https://www.cdc.gov/skin-cancer/about/">CDC</a> ·
-              <a href="https://www.aad.org/media/stats-skin-cancer">AAD</a> ·
-              <a href="https://seer.cancer.gov/statfacts/html/melan.html">SEER</a>
-            </p>
           </div>
         </div>
+
+        <div class="info-grid">
+          <article>
+            <h3>Clinical stakes</h3>
+            <p>
+              About 9,500 people in the U.S. are diagnosed with skin cancer every day.
+              <sup><a href="#ref-aad">2</a></sup>
+              Melanoma’s age-adjusted incidence is about 22.3 per 100,000 people per year, with a death rate near 2.0 per 100,000.
+              <sup><a href="#ref-seer">3</a></sup>
+            </p>
+          </article>
+          <article>
+            <h3>Why machine learning</h3>
+            <p>
+              Dermoscopic classification is difficult under severe class imbalance: in our held-out split, melanoma is only about 1.75% of images.
+              Ranking quality (ROC-AUC / average precision) and thresholded errors must be reported together.
+              <sup><a href="#ref-report">4</a></sup>
+            </p>
+          </article>
+          <article>
+            <h3>Course framing</h3>
+            <p>
+              Lesion Lab is a STAT UN3108 course demo at Columbia University.
+              It is educational research, not a clinically validated diagnostic device, and should not be used for medical decisions.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="gallery" class="panel gallery" aria-labelledby="gallery-title">
+        <div class="panel-head">
+          <h2 id="gallery-title">Clinical reference images</h2>
+          <p>Public-domain NCI visuals used for education</p>
+        </div>
+        <div class="gallery-grid">
+          <figure>
+            <img
+              src="/assets/melanoma-nci.jpg"
+              alt="Clinical photograph of melanoma on skin from the National Cancer Institute."
+              width="1600"
+              height="1113"
+              loading="lazy"
+            >
+            <figcaption>
+              Figure 2. Melanoma clinical photograph.
+              National Cancer Institute; public domain.
+              <a href="https://commons.wikimedia.org/wiki/File:Melanoma.jpg">Wikimedia Commons</a>.
+            </figcaption>
+          </figure>
+          <figure>
+            <img
+              src="/assets/abcd-nci.jpg"
+              alt="NCI diagram comparing melanoma features with a normal mole using the ABCD rule."
+              width="1050"
+              height="1400"
+              loading="lazy"
+            >
+            <figcaption>
+              Figure 3. ABCD rule for melanoma versus a normal mole.
+              National Cancer Institute Visuals Online; public domain.
+              <a href="https://commons.wikimedia.org/wiki/File:Melanoma_vs_normal_mole_ABCD_rule_NCI_Visuals_Online.jpg">Wikimedia Commons</a>.
+            </figcaption>
+          </figure>
+        </div>
+        <p class="note">
+          The ABCD criteria summarize asymmetry, border irregularity, color variation, and diameter as educational warning signs, not a diagnosis.
+          <sup><a href="#ref-abcd">5</a></sup>
+        </p>
+      </section>
+
+      <section id="dataset" class="panel dataset" aria-labelledby="dataset-title">
+        <div class="panel-head">
+          <h2 id="dataset-title">Dataset and protocol</h2>
+          <p>SIIM–ISIC 2020 · patient-disjoint evaluation</p>
+        </div>
+        <div class="info-grid">
+          <article>
+            <h3>Source data</h3>
+            <p>
+              Training and evaluation use the SIIM–ISIC Melanoma Classification 2020 challenge metadata and dermoscopic images.
+              The competition task is binary melanoma versus non-melanoma prediction.
+              <sup><a href="#ref-isic">6</a></sup>
+            </p>
+          </article>
+          <article>
+            <h3>Held-out composition</h3>
+            <p>
+              Our frozen test split contains 6,623 images from 412 patients, including 116 melanoma images (about 1.75% prevalence).
+              Patients appear in only one of train, validation, or test.
+              <sup><a href="#ref-report">4</a></sup>
+            </p>
+          </article>
+          <article>
+            <h3>Selection rules</h3>
+            <p>
+              Checkpoints were selected by validation ROC-AUC.
+              Operating thresholds were chosen by maximizing validation F1, then applied once to the untouched test set.
+              <sup><a href="#ref-report">4</a></sup>
+            </p>
+          </article>
+        </div>
+        <dl class="stat-strip">
+          <div>
+            <dt>Test images</dt>
+            <dd>6,623</dd>
+          </div>
+          <div>
+            <dt>Test patients</dt>
+            <dd>412</dd>
+          </div>
+          <div>
+            <dt>Melanoma images</dt>
+            <dd>116</dd>
+          </div>
+          <div>
+            <dt>Always-negative accuracy</dt>
+            <dd>0.9825</dd>
+          </div>
+        </dl>
       </section>
 
       <section id="results" class="panel results" aria-labelledby="results-title" data-results="baseline">
@@ -295,7 +425,54 @@
 
         <p class="note" data-insight>
           ResNet18 ranks better (+0.135 ROC-AUC). At validation-chosen thresholds, the CNN finds more melanomas and far more false positives.
+          <sup><a href="#ref-report">4</a></sup>
         </p>
+
+        <div class="figure-stack">
+          <figure>
+            <img
+              src="/assets/roc-pr-curves.png"
+              alt="ROC and precision-recall curves comparing the custom CNN and ResNet18 on the held-out test set."
+              width="1000"
+              height="400"
+              loading="lazy"
+            >
+            <figcaption>
+              Figure 4. Held-out ROC and precision–recall curves for the custom CNN and ResNet18.
+              Generated from this project’s frozen evaluation exports.
+              <sup><a href="#ref-report">4</a></sup>
+            </figcaption>
+          </figure>
+          <div class="gallery-grid">
+            <figure>
+              <img
+                src="/assets/cnn-training.png"
+                alt="Training and validation curves for the custom CNN baseline."
+                width="900"
+                height="300"
+                loading="lazy"
+              >
+              <figcaption>
+                Figure 5. Custom CNN training curves from the saved baseline run.
+                <sup><a href="#ref-report">4</a></sup>
+              </figcaption>
+            </figure>
+            <figure>
+              <img
+                src="/assets/resnet18-training.png"
+                alt="Training and validation curves for ResNet18."
+                width="900"
+                height="300"
+                loading="lazy"
+              >
+              <figcaption>
+                Figure 6. ResNet18 training curves from the saved baseline run.
+                <sup><a href="#ref-report">4</a></sup>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+
         <div class="links">
           <a href="https://github.com/raagakarumanchi/aianddeeplearningproject/blob/main/results/splits/evaluation/report.md">Full report</a>
           <a href="/api/evaluation">Aggregate JSON</a>
@@ -305,7 +482,7 @@
       <section id="models" class="panel models" aria-labelledby="models-title">
         <div class="panel-head">
           <h2 id="models-title">Models</h2>
-          <p>Same split, seed, and evaluation protocol.</p>
+          <p>Same split, seed, and evaluation protocol</p>
         </div>
 
         <div class="switcher">
@@ -343,6 +520,10 @@
             </div>
           </article>
         </div>
+        <p class="note">
+          ResNet18 follows the residual architecture of He et al. (2016) and is initialized from ImageNet-pretrained weights when transfer learning is enabled.
+          <sup><a href="#ref-resnet">7</a></sup>
+        </p>
       </section>
 
       <section id="method" class="panel method" aria-labelledby="method-title">
@@ -353,15 +534,63 @@
         <ol class="rail">
           <li tabindex="0">
             <strong>Split</strong>
-            <span>Seeded patient groups from SIIM–ISIC 2020</span>
+            <span>Seeded patient groups from SIIM–ISIC 2020 <sup><a href="#ref-isic">6</a></sup></span>
           </li>
           <li tabindex="0">
             <strong>Train</strong>
-            <span>CNN from scratch · ResNet18 pretrained</span>
+            <span>CNN from scratch · ResNet18 pretrained <sup><a href="#ref-resnet">7</a></sup></span>
           </li>
           <li tabindex="0">
             <strong>Test</strong>
-            <span>Thresholds from validation F1 only</span>
+            <span>Thresholds from validation F1 only <sup><a href="#ref-report">4</a></sup></span>
+          </li>
+        </ol>
+        <p class="note">
+          One split and one seed do not establish statistical superiority.
+          Scores are uncalibrated; this remains educational research, not clinical validation.
+          <sup><a href="#ref-report">4</a></sup>
+        </p>
+      </section>
+
+      <section id="references" class="panel references" aria-labelledby="references-title">
+        <div class="panel-head">
+          <h2 id="references-title">References</h2>
+          <p>Sources cited on this page</p>
+        </div>
+        <ol class="cite-list">
+          <li id="ref-cdc-about">
+            Centers for Disease Control and Prevention. Skin Cancer Basics.
+            <a href="https://www.cdc.gov/skin-cancer/about/">https://www.cdc.gov/skin-cancer/about/</a>
+          </li>
+          <li id="ref-aad">
+            American Academy of Dermatology Association. Skin cancer statistics.
+            <a href="https://www.aad.org/media/stats-skin-cancer">https://www.aad.org/media/stats-skin-cancer</a>
+          </li>
+          <li id="ref-seer">
+            National Cancer Institute SEER Program. Melanoma of the Skin — Cancer Stat Facts.
+            <a href="https://seer.cancer.gov/statfacts/html/melan.html">https://seer.cancer.gov/statfacts/html/melan.html</a>
+          </li>
+          <li id="ref-report">
+            Lesion Lab project. Held-out test evaluation report and exports
+            (<code>results/splits/evaluation/</code>).
+            <a href="https://github.com/raagakarumanchi/aianddeeplearningproject/blob/main/results/splits/evaluation/report.md">Evaluation report</a>
+          </li>
+          <li id="ref-abcd">
+            National Cancer Institute. Melanoma vs normal mole ABCD rule (NCI Visuals Online); public domain via Wikimedia Commons.
+            <a href="https://commons.wikimedia.org/wiki/File:Melanoma_vs_normal_mole_ABCD_rule_NCI_Visuals_Online.jpg">File page</a>
+          </li>
+          <li id="ref-isic">
+            SIIM–ISIC Melanoma Classification Challenge (2020). Dataset and competition materials.
+            <a href="https://www.kaggle.com/competitions/siim-isic-melanoma-classification/data">Kaggle data page</a>
+          </li>
+          <li id="ref-resnet">
+            He, K., Zhang, X., Ren, S., &amp; Sun, J. (2016). Deep Residual Learning for Image Recognition.
+            <em>CVPR</em>.
+            <a href="https://doi.org/10.1109/CVPR.2016.90">https://doi.org/10.1109/CVPR.2016.90</a>
+          </li>
+          <li id="ref-nci-photo">
+            National Cancer Institute. Melanoma clinical photograph (AV-8500-3851); public domain via Wikimedia Commons.
+            <a href="https://commons.wikimedia.org/wiki/File:Melanoma.jpg">File page</a>
           </li>
         </ol>
       </section>

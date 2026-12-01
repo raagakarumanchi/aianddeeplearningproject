@@ -637,6 +637,127 @@ nav a:hover {
   text-underline-offset: 0.25em;
 }
 
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.info-grid article {
+  padding: 1.1rem 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.info-grid h3 {
+  margin-bottom: 0.65rem;
+  font-size: 1.35rem;
+}
+
+.info-grid p {
+  color: var(--mute);
+  font-size: 0.95rem;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.gallery-grid figure,
+.figure-stack figure {
+  margin: 0;
+}
+
+.gallery-grid img,
+.figure-stack img {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: #0a0c10;
+}
+
+.gallery-grid figcaption,
+.figure-stack figcaption,
+.scope figcaption {
+  margin-top: 0.75rem;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  line-height: 1.55;
+  text-transform: none;
+}
+
+.gallery-grid figcaption a,
+.figure-stack figcaption a,
+.scope figcaption a,
+.info-grid a,
+.note a,
+.cite-list a {
+  color: var(--ink);
+  text-underline-offset: 0.2em;
+}
+
+.stat-strip {
+  margin: 1.6rem 0 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.stat-strip div {
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+.stat-strip dt {
+  margin-bottom: 0.4rem;
+  color: var(--mute);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.stat-strip dd {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  letter-spacing: -0.03em;
+}
+
+.figure-stack {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.cite-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.9rem;
+  color: var(--mute);
+  font-size: 0.92rem;
+}
+
+.cite-list li {
+  padding-left: 0.35rem;
+}
+
+.cite-list code {
+  font-family: var(--mono);
+  font-size: 0.8em;
+}
+
+sup a {
+  color: var(--accent);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 0.75em;
+}
+
 .lens {
   display: flex;
   flex-wrap: wrap;
@@ -1111,7 +1232,10 @@ nav a:hover {
   .rail,
   .grid-view,
   .why-layout,
-  .try-grid {
+  .try-grid,
+  .info-grid,
+  .gallery-grid,
+  .stat-strip {
     grid-template-columns: 1fr;
   }
 
