@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Lesion Lab is a Columbia STAT UN3108 course demo comparing a custom CNN and ResNet18 on held-out melanoma images.">
-    <meta name="theme-color" content="#010204">
+    <meta name="theme-color" content="#f4f6f6">
     <title>Lesion Lab · Columbia STAT UN3108 demo</title>
     <link rel="icon" href="/logo.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <script src="/models.js" defer></script>
   </head>
@@ -35,44 +35,40 @@
         <a href="#references">References</a>
         <a href="https://github.com/raagakarumanchi/aianddeeplearningproject">Code</a>
       </nav>
+      <a class="cta cta-plain header-cta" href="#try">Try demo</a>
     </header>
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title" data-parallax>
-        <div class="hero-field" aria-hidden="true">
-          <svg class="graph" viewBox="0 0 1120 420" preserveAspectRatio="xMidYMid meet">
-            <line x1="60" y1="60" x2="560" y2="210"></line>
-            <line x1="60" y1="140" x2="560" y2="210"></line>
-            <line x1="60" y1="220" x2="560" y2="210"></line>
-            <line x1="60" y1="300" x2="560" y2="210"></line>
-            <line x1="60" y1="360" x2="560" y2="210"></line>
-            <line x1="1060" y1="60" x2="560" y2="210"></line>
-            <line x1="1060" y1="140" x2="560" y2="210"></line>
-            <line x1="1060" y1="220" x2="560" y2="210"></line>
-            <line x1="1060" y1="300" x2="560" y2="210"></line>
-            <line x1="1060" y1="360" x2="560" y2="210"></line>
-            <circle class="node" cx="60" cy="60" r="3"></circle>
-            <circle class="node" cx="60" cy="140" r="3"></circle>
-            <circle class="node" cx="60" cy="220" r="3"></circle>
-            <circle class="node" cx="60" cy="300" r="3"></circle>
-            <circle class="node" cx="60" cy="360" r="3"></circle>
-            <circle class="node" cx="1060" cy="60" r="3"></circle>
-            <circle class="node" cx="1060" cy="140" r="3"></circle>
-            <circle class="node" cx="1060" cy="220" r="3"></circle>
-            <circle class="node" cx="1060" cy="300" r="3"></circle>
-            <circle class="node" cx="1060" cy="360" r="3"></circle>
-            <rect class="hub" x="554" y="204" width="12" height="12"></rect>
-            <circle class="pulse" r="2.5" cx="0" cy="0"></circle>
-            <circle class="pulse pulse-b" r="2.5" cx="0" cy="0"></circle>
-          </svg>
-          <div class="core" data-core></div>
-        </div>
         <div class="hero-copy">
           <p class="kicker">Columbia · STAT UN3108</p>
-          <h1 id="hero-title">Lesion Lab</h1>
-          <p class="lede">A research demo comparing a custom CNN and ResNet18 on held-out melanoma images.</p>
-          <a class="cta" href="#try">Open the demo</a>
+          <h1 id="hero-title">
+            Lesion Lab
+          </h1>
+          <p class="hero-sub">
+            A <em>research demo</em> for <em>melanoma classification</em>
+          </p>
+          <p class="lede">
+            Compare a custom CNN and ResNet18 on held-out SIIM–ISIC images, with cited background and an interactive course demo.
+          </p>
+          <div class="hero-actions">
+            <a class="cta cta-plain" href="#try">Try the demo</a>
+            <a class="cta ghost" href="#why">Read the background</a>
+          </div>
         </div>
+        <figure class="hero-media">
+          <img
+            src="/assets/melanoma-nci.jpg"
+            alt="Clinical photograph of a melanoma on skin, from the U.S. National Cancer Institute."
+            width="1600"
+            height="1113"
+            data-core
+          >
+          <figcaption>
+            Melanoma clinical photograph · National Cancer Institute · public domain
+            <sup><a href="#ref-nci-photo">8</a></sup>
+          </figcaption>
+        </figure>
       </section>
 
       <section id="try" class="panel try" aria-labelledby="try-title" data-demo>
