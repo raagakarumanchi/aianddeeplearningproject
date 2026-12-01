@@ -44,6 +44,27 @@ const lenses = {
 const TOTAL_MELANOMA = 116;
 let activeModel = 'resnet18';
 let activeLens = 'ranking';
+let activeFact = 0;
+let factTimer = null;
+
+const prevalenceFacts = [
+  {
+    value: '1 in 5',
+    label: 'Americans develop skin cancer in their lifetime'
+  },
+  {
+    value: 'Most common',
+    label: 'cancer in the United States is skin cancer'
+  },
+  {
+    value: '1.57M',
+    label: 'people in the U.S. were living with melanoma in 2023'
+  },
+  {
+    value: 'Most deaths',
+    label: 'from skin cancer are caused by melanoma'
+  }
+];
 
 function formatCount(value, format) {
   if (format === 'decimal3') return Number(value).toFixed(3);
@@ -216,8 +237,51 @@ function setupParallax() {
   });
 }
 
+function setFact(index, { user = false } = {}) {
+  const fact = prevalenceFacts[index];
+  if (!fact) return;
+  activeFact = index;
+
+  const value = document.querySelector('[data-fact-value]');
+  const label = document.querySelector('[data-fact-label]');
+  const stage = document.querySelector('.fact-stage');
+  const scene = document.querySelector('[data-why]');
+
+  for (const dial of document.querySelectorAll('[data-fact]')) {
+    dial.setAttribute('aria-selected', String(Number(dial.dataset.fact) === index));
+  }
+
+  if (value) value.textContent = fact.value;
+  if (label) label.textContent = fact.label;
+
+  if (stage) {
+    stage.classList.remove('is-swap');
+    void stage.offsetWidth;
+    stage.classList.add('is-swap');
+  }
+  if (scene) {
+    scene.classList.add('is-shifting');
+    window.setTimeout(() => scene.classList.remove('is-shifting'), reduceMotion ? 0 : 700);
+  }
+
+  if (user) restartFactCycle();
+}
+
+function restartFactCycle() {
+  if (factTimer) window.clearInterval(factTimer);
+  if (reduceMotion || !document.querySelector('[data-why]')) return;
+  factTimer = window.setInterval(() => {
+    setFact((activeFact + 1) % prevalenceFacts.length);
+  }, 4200);
+}
+
 function setupInteractions() {
   document.addEventListener('click', (event) => {
+    const fact = event.target.closest('[data-fact]');
+    if (fact) {
+      setFact(Number(fact.dataset.fact), { user: true });
+      return;
+    }
     const lens = event.target.closest('[data-lens]');
     if (lens) {
       setLens(lens.dataset.lens);
@@ -239,6 +303,8 @@ setupParallax();
 observeCounts();
 setModel(activeModel);
 setLens(activeLens);
+setFact(0);
+restartFactCycle();
 
 for (const bar of document.querySelectorAll('[data-bar]')) {
   bar.classList.add('drawn');
