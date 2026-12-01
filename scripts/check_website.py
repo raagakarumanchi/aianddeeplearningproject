@@ -57,11 +57,14 @@ def main():
             assert page.description
             assert "/api/evaluation" in page.refs
             assert page.models == {"cnn", "resnet18"}
-            assert {"main", "try", "why", "method", "models", "results", "model-name", "model-tag", "model-description", "model-detail"} <= page.ids
+            assert {"main", "try", "why", "gallery", "dataset", "method", "models", "results", "references", "model-name", "model-tag", "model-description", "model-detail"} <= page.ids
             text = path.read_text()
             assert 'data-results="baseline"' in text
             assert "STAT UN3108" in text
             assert "not a diagnostic" in text.lower() or "Not a diagnostic" in text
+            assert 'id="references"' in text
+            assert "/assets/abcd-nci.jpg" in text
+            assert "/assets/roc-pr-curves.png" in text
             for result in saved:
                 assert format(result["roc_auc"], ".3f") in text
                 assert format(result["average_precision"], ".3f") in text
