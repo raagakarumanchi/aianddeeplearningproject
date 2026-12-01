@@ -1,11 +1,11 @@
-"""Serve the Lesion Lab website and its aggregate evaluation endpoint."""
+"""Serve the Lesion Lab website and course-demo API proxies."""
 
 import os
 from pathlib import Path
 from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, RedirectResponse, Response
 
 ROOT = Path(__file__).resolve().parent
@@ -33,6 +33,43 @@ def evaluation():
             return Response(upstream.read(), media_type="application/json")
     except (URLError, TimeoutError) as error:
         raise HTTPException(status_code=502, detail="Evaluation service request failed.") from error
+
+
+@app.post("/api/predict")
+async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
+    base_url = os.environ.get("INFERENCE_URL")
+    if not base_url:
+        raise HTTPException(status_code=503, detail="Inference service is unavailable.")
+
+    payload = await image.read()
+    boundary = "----LesionLabBoundary7MA4YWxkTrZu0gW"
+    body = (
+        (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="model"\r\n\r\n'
+            f"{model}\r\n"
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="image"; filename="{image.filename or "upload.jpg"}"\r\n'
+            f"Content-Type: {image.content_type or 'application/octet-stream'}\r\n\r\n"
+        ).encode("utf-8")
+        + payload
+        + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    )
+    request = Request(
+        f"{base_url.rstrip('/')}/predict",
+        data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=30) as upstream:
+            return Response(
+                upstream.read(),
+                status_code=upstream.status,
+                media_type=upstream.headers.get("Content-Type", "application/json"),
+            )
+    except URLError as error:
+        raise HTTPException(status_code=502, detail="Inference service request failed.") from error
 
 
 @app.api_route("/", methods=["GET", "HEAD"])
