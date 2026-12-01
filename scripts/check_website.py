@@ -69,17 +69,16 @@ def main():
                 assert format(result["roc_auc"], ".3f") in text
                 assert format(result["average_precision"], ".3f") in text
     config = json.loads((ROOT / "vercel.json").read_text())
-    assert set(config["services"]) == {"web", "evaluation", "inference"}
+    # Torch makes the inference service exceed Vercel's function size limit, so
+    # production currently ships web + evaluation only. Inference stays in-repo.
+    assert set(config["services"]) == {"web", "evaluation"}
     assert config["rewrites"] == [{"source": "/(.*)", "destination": {"service": "web"}}]
     web = config["services"]["web"]
     evaluation = config["services"]["evaluation"]
-    inference = config["services"]["inference"]
     assert web["root"] == "website"
     assert evaluation["root"] == "services/evaluation"
-    assert inference["root"] == "services/inference"
     assert web["bindings"] == [
         {"type": "service", "service": "evaluation", "format": "url", "env": "EVALUATION_URL"},
-        {"type": "service", "service": "inference", "format": "url", "env": "INFERENCE_URL"},
     ]
     for service in config["services"].values():
         assert service["framework"] == "fastapi" and service["entrypoint"] == "main:app"
@@ -87,7 +86,7 @@ def main():
         assert (ROOT / service["root"] / "requirements.txt").is_file()
     packaged = json.loads((ROOT / evaluation["root"] / "baseline.json").read_text())
     assert packaged == saved, "Evaluation service results differ from the frozen comparison."
-    thresholds = json.loads((ROOT / inference["root"] / "thresholds.json").read_text())
+    thresholds = json.loads((ROOT / "services/inference/thresholds.json").read_text())
     assert set(thresholds) == {"cnn", "resnet18"}
     assert (SITE / "404.html").is_file()
     print("Website references, model hooks, metadata, and Vercel configuration passed.")

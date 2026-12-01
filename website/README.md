@@ -6,12 +6,17 @@ The website presents the experiment protocol, saved results, and study limitatio
 
 Import the repository with its root directory set to the repository root and
 select **Services** as the Framework Preset. The root `vercel.json` defines two
-FastAPI services.
+FastAPI services for production.
 
 | Service | Role |
 | --- | --- |
 | `web` | Public website at `/`. Serves the published aggregate comparison at `/api/evaluation`. |
 | `evaluation` | Internal service serving frozen aggregate metrics at `/baseline`. |
+
+The interactive upload demo’s Torch inference service stays in
+`services/inference`, but is not deployed on Vercel yet because the default
+Torch wheel exceeds the serverless function size limit. `/api/predict` returns
+503 until that service is hosted separately.
 
 The `web` function reads Vercel's injected `EVALUATION_URL` at request time.
 Normal page and asset requests are independent of the results service. The
