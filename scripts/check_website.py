@@ -55,7 +55,7 @@ def main():
             assert page.description
             assert EVALUATION_ROUTE in page.refs
             assert page.models == {"cnn", "resnet18"}
-            assert {"main", "method", "models", "results", "model-name", "model-tag", "model-description", "model-detail"} <= page.ids
+            assert {"main", "why", "method", "models", "results", "model-name", "model-tag", "model-description", "model-detail"} <= page.ids
             text = path.read_text()
             assert 'data-results="baseline"' in text
             for result in saved:
