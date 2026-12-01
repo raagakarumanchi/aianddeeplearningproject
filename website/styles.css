@@ -265,8 +265,11 @@ nav a:hover {
 .hero h1 {
   font-size: clamp(4rem, 12vw, 7.4rem);
   margin-bottom: 0.85rem;
-  color: #17324a;
+  color: #12283d;
   text-wrap: balance;
+  text-shadow:
+    0 0 18px rgba(238, 248, 255, 0.95),
+    0 0 2px rgba(238, 248, 255, 1);
 }
 
 .lede {
