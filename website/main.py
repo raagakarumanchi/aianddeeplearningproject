@@ -13,6 +13,16 @@ ASSETS = {"foundation.css", "logo.png", "models.js", "robots.txt", "styles.css"}
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
+def _safe_asset(path: str) -> Path | None:
+    if path in ASSETS:
+        return ROOT / path
+    if path.startswith("assets/") and ".." not in path:
+        candidate = (ROOT / path).resolve()
+        if candidate.is_file() and candidate.is_relative_to(ROOT / "assets"):
+            return candidate
+    return None
+
+
 @app.get("/api/evaluation")
 def evaluation():
     base_url = os.environ.get("EVALUATION_URL")
@@ -32,8 +42,9 @@ def index():
 
 @app.api_route("/{path:path}", methods=["GET", "HEAD"])
 def asset(path: str):
-    if path in ASSETS:
-        return FileResponse(ROOT / path)
+    file_path = _safe_asset(path)
+    if file_path is not None:
+        return FileResponse(file_path)
     if path == "index.html":
         return RedirectResponse("/", status_code=308)
     return FileResponse(ROOT / "404.html", status_code=404)

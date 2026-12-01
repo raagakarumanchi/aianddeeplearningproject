@@ -247,6 +247,73 @@ nav a:hover {
   border-top: 1px solid var(--line);
 }
 
+.why-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.5rem 2rem;
+  align-items: stretch;
+}
+
+.why-figure {
+  margin: 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.why-figure img {
+  width: 100%;
+  height: min(62vh, 520px);
+  object-fit: cover;
+  object-position: center;
+  border: 1px solid var(--line);
+  background: #d7dee5;
+}
+
+.why-figure figcaption {
+  color: var(--mute);
+  font-size: 0.78rem;
+}
+
+.why-head {
+  margin-bottom: 1.4rem;
+}
+
+.facts-board {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.facts-board div {
+  padding: 1rem 1rem 0.95rem;
+  border: 1px solid var(--line);
+  background: rgba(245, 248, 251, 0.72);
+}
+
+.facts-board dt {
+  margin-bottom: 0.45rem;
+  color: var(--mute);
+  font-size: 0.8rem;
+}
+
+.facts-board dd {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.why-sources {
+  margin-top: 1.2rem;
+}
+
+.why-sources a {
+  font-weight: 500;
+  text-underline-offset: 0.2em;
+}
+
 .panel-head {
   display: flex;
   flex-wrap: wrap;
@@ -731,8 +798,13 @@ nav a:hover {
   .duel,
   .switcher,
   .rail,
-  .grid-view {
+  .grid-view,
+  .why-grid {
     grid-template-columns: 1fr;
+  }
+
+  .why-figure img {
+    height: min(48vh, 360px);
   }
 
   .bar-row {
