@@ -1,7 +1,7 @@
 'use strict';
 const architectures = {
   cnn: {name: 'Custom CNN', tag: 'Random initialization', description: 'A convolutional neural network trained from scratch on the skin lesion images, providing a baseline for the transfer learning comparison.'},
-  resnet18: {name: 'ResNet18', tag: 'ImageNet pretrained', description: 'An ImageNet-pretrained residual network with all layers fine-tuned on the skin lesion images. The comparison asks whether transferred visual features improve on learning from scratch.'}
+  resnet18: {name: 'ResNet18', tag: 'ImageNet pretrained', description: 'An ImageNet-pretrained residual network with all layers fine-tuned on the skin lesion images. Its architecture and initialization both differ from the custom CNN.'}
 };
 for (const button of document.querySelectorAll('[data-model]')) {
   button.addEventListener('click', () => {

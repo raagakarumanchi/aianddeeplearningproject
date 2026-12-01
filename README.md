@@ -37,7 +37,9 @@ The [split manifest](results/splits/manifest.json) records counts, seed, and che
 
 The saved evaluation exports report that ResNet18 had higher ROC-AUC and average precision. At their validation-selected thresholds, the CNN detected **84 of 116** melanoma images with **2,585** false positives, and ResNet18 detected **18 of 116** with **100** false positives. The test split has a melanoma prevalence of about **1.75%**, so precision and recall are important for understanding each model's errors.
 
-These numbers describe the existing exports; they were not regenerated during repository consolidation. See the [full comparison](results/splits/evaluation/comparison.csv), [ROC and precision–recall curves](results/splits/evaluation/curves.png), and [evaluation summary](results/splits/evaluation/report.md).
+A paired patient bootstrap of the saved predictions estimated a ResNet18 advantage of **+0.135 ROC-AUC** (95% interval **+0.090 to +0.182**) and **+0.085 average precision** (95% interval **+0.041 to +0.140**). These intervals describe variation across resampled test patients for the two fitted models. Run `python3 scripts/bootstrap_comparison.py` from the repository root to reproduce the analysis.
+
+See the [full comparison](results/splits/evaluation/comparison.csv), [ROC and precision–recall curves](results/splits/evaluation/curves.png), and [evaluation report](results/splits/evaluation/report.md).
 
 ## Reproduce the comparison
 

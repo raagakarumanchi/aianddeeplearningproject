@@ -40,6 +40,27 @@ Thresholds and checkpoints were selected using validation data.
 - fn: 98
 - tp: 18
 
+## Paired patient-bootstrap comparison
+
+We sampled 412 patients with replacement for each replicate and included every
+image of each sampled patient, with repeats when a patient was drawn more than
+once. Both models used the same patient draw. The table gives ResNet18 minus
+Custom CNN and the 2.5th and 97.5th percentiles of the bootstrap differences.
+
+Images: 6,623. Patients: 412. Seed: 42. Valid resamples: 2,000 of 2,000.
+
+| Metric | Custom CNN | ResNet18 | Difference | 95% patient-bootstrap interval |
+| --- | ---: | ---: | ---: | ---: |
+| ROC-AUC | 0.724 | 0.858 | +0.135 | +0.090 to +0.182 |
+| Average precision | 0.036 | 0.121 | +0.085 | +0.041 to +0.140 |
+
+From the repository root, regenerate the table with
+`python3 scripts/bootstrap_comparison.py`. This calculation uses the saved
+predictions and does not require checkpoints, source images, or retraining.
+The intervals describe sampling variation among test patients conditional on
+these fitted models. They do not account for training-seed variation, a different
+patient split, or an external dataset.
+
 ## Interpretation limits
 
 One split and seed do not establish statistical superiority. Review exported errors and source images before drawing conclusions. Scores are uncalibrated; this is educational research, not clinical validation.
