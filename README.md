@@ -95,7 +95,7 @@ We retrained pretrained ResNet18 on the same patient-separated splits and 224 ×
 
 The reduced-weight model had higher raw accuracy and fewer false positives, but detected fewer melanoma cases. The previous epoch-9 run had the best held-out average precision of the evaluated models and remains our recommended checkpoint for the demo.
 
-See the [full test comparison](results/reweighting-evaluation/comparison.csv), [ROC and precision–recall curves](results/reweighting-evaluation/curves.png), [run settings](results/reweighting-evaluation/config.json), and [epoch history](results/reweighting-evaluation/history.json).
+See the [full test comparison](results/splits/reweighting-evaluation/comparison.csv), [ROC and precision–recall curves](results/splits/reweighting-evaluation/curves.png), [run settings](results/splits/reweighting-evaluation/config.json), and [epoch history](results/splits/reweighting-evaluation/history.json).
 
 ## Planned dataset extensions
 
