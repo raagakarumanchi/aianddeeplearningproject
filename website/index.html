@@ -4,19 +4,19 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Lesion Lab is a Columbia STAT UN3108 course demo comparing a custom CNN and ResNet18 on held-out melanoma images.">
-    <meta name="theme-color" content="#eef8ff">
+    <meta name="theme-color" content="#010204">
     <title>Lesion Lab · Columbia STAT UN3108 demo</title>
     <link rel="icon" href="/logo.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;650&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <script src="/models.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <p class="demo-banner">
-      Soft landing for a hard problem · Columbia STAT UN3108 course demo · Educational only
+      Columbia University · STAT UN3108 · Applied Deep Learning and AI · Course demo · Not a diagnostic tool
     </p>
 
     <header class="top">
@@ -37,43 +37,53 @@
     <main id="main">
       <section class="hero" aria-labelledby="hero-title" data-parallax>
         <div class="hero-field" aria-hidden="true">
-          <div class="ring ring-a"></div>
-          <div class="ring ring-b"></div>
-          <div class="ring ring-c"></div>
+          <svg class="graph" viewBox="0 0 1120 420" preserveAspectRatio="xMidYMid meet">
+            <line x1="60" y1="60" x2="560" y2="210"></line>
+            <line x1="60" y1="140" x2="560" y2="210"></line>
+            <line x1="60" y1="220" x2="560" y2="210"></line>
+            <line x1="60" y1="300" x2="560" y2="210"></line>
+            <line x1="60" y1="360" x2="560" y2="210"></line>
+            <line x1="1060" y1="60" x2="560" y2="210"></line>
+            <line x1="1060" y1="140" x2="560" y2="210"></line>
+            <line x1="1060" y1="220" x2="560" y2="210"></line>
+            <line x1="1060" y1="300" x2="560" y2="210"></line>
+            <line x1="1060" y1="360" x2="560" y2="210"></line>
+            <circle class="node" cx="60" cy="60" r="3"></circle>
+            <circle class="node" cx="60" cy="140" r="3"></circle>
+            <circle class="node" cx="60" cy="220" r="3"></circle>
+            <circle class="node" cx="60" cy="300" r="3"></circle>
+            <circle class="node" cx="60" cy="360" r="3"></circle>
+            <circle class="node" cx="1060" cy="60" r="3"></circle>
+            <circle class="node" cx="1060" cy="140" r="3"></circle>
+            <circle class="node" cx="1060" cy="220" r="3"></circle>
+            <circle class="node" cx="1060" cy="300" r="3"></circle>
+            <circle class="node" cx="1060" cy="360" r="3"></circle>
+            <rect class="hub" x="554" y="204" width="12" height="12"></rect>
+            <circle class="pulse" r="2.5" cx="0" cy="0"></circle>
+            <circle class="pulse pulse-b" r="2.5" cx="0" cy="0"></circle>
+          </svg>
           <div class="core" data-core></div>
         </div>
-        <svg class="buddy" viewBox="0 0 200 200" aria-hidden="true">
-          <ellipse cx="100" cy="168" rx="48" ry="10" fill="rgba(29,53,80,0.12)"/>
-          <circle cx="100" cy="108" r="54" fill="#fff6f8" stroke="#ff8fab" stroke-width="4"/>
-          <circle cx="100" cy="108" r="34" fill="#ffd3df"/>
-          <circle cx="100" cy="108" r="18" fill="#ff8fab"/>
-          <circle cx="82" cy="84" r="6" fill="#1d3550"/>
-          <circle cx="118" cy="84" r="6" fill="#1d3550"/>
-          <path d="M86 124c8 10 20 10 28 0" fill="none" stroke="#1d3550" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="150" cy="58" r="10" fill="#7ec8ff"/>
-          <circle cx="52" cy="62" r="8" fill="#5ed0b3"/>
-          <circle cx="160" cy="120" r="7" fill="#ffb38a"/>
-        </svg>
         <div class="hero-copy">
-          <p class="kicker">Columbia · STAT UN3108 course demo</p>
+          <p class="kicker">Columbia · STAT UN3108</p>
           <h1 id="hero-title">Lesion Lab</h1>
-          <p class="lede">A friendly little lab for comparing CNN and ResNet18 on skin lesions.</p>
-          <a class="cta" href="#try">Play with the demo</a>
+          <p class="lede">A research demo comparing a custom CNN and ResNet18 on held-out melanoma images.</p>
+          <a class="cta" href="#try">Open the demo</a>
         </div>
       </section>
 
       <section id="try" class="panel try" aria-labelledby="try-title" data-demo>
         <div class="panel-head">
-          <h2 id="try-title">Try the demo</h2>
-          <p>Upload a photo · get a playful score · class demo only</p>
+          <h2 id="try-title">Interactive demo</h2>
+          <p>Upload an image · score with validation thresholds · course use only</p>
         </div>
 
         <div class="try-grid">
           <form class="try-form" id="demo-form">
             <label class="drop" data-drop for="demo-file">
               <input id="demo-file" name="image" type="file" accept="image/*" required>
-              <span class="drop-title">Drop an image here</span>
-              <span class="drop-note">or click to upload · JPG/PNG · max 8MB</span>
+              <span class="drop-title">Upload an image</span>
+              <span class="drop-note">JPG or PNG · maximum 8MB</span>
             </label>
 
             <div class="try-controls">
@@ -142,8 +152,8 @@
 
           <div class="why-story">
             <p class="kicker">Context</p>
-            <h2 id="why-title">Look closer.</h2>
-            <p class="why-lede">Tiny spots. Big stakes. Melanoma is uncommon among skin cancers — and the deadliest when missed.</p>
+            <h2 id="why-title">Why it matters</h2>
+            <p class="why-lede">Melanoma is uncommon among skin cancers, yet it accounts for most skin-cancer deaths when detection is delayed.</p>
 
             <div class="fact-stage" aria-live="polite">
               <p class="fact-value" data-fact-value>1 in 5</p>
