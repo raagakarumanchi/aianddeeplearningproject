@@ -46,49 +46,57 @@
         </div>
       </section>
 
-      <section id="why" class="panel why" aria-labelledby="why-title">
-        <div class="why-grid">
-          <figure class="why-figure">
-            <img
-              src="/assets/melanoma-nci.jpg"
-              alt="Clinical photograph of a melanoma on skin, from the U.S. National Cancer Institute."
-              width="1600"
-              height="1113"
-              loading="lazy"
-            >
-            <figcaption>
-              Melanoma on skin · National Cancer Institute · public domain
-            </figcaption>
-          </figure>
-          <div>
-            <div class="panel-head why-head">
-              <h2 id="why-title">Why it matters</h2>
-              <p>Early detection research exists because melanoma is rare among skin cancers — and deadly when missed.</p>
+      <section id="why" class="why-scene" aria-labelledby="why-title" data-why>
+        <div class="why-orbit" aria-hidden="true">
+          <span class="why-ring why-ring-a"></span>
+          <span class="why-ring why-ring-b"></span>
+          <span class="why-ring why-ring-c"></span>
+        </div>
+
+        <div class="why-layout">
+          <figure class="scope">
+            <div class="scope-glass">
+              <img
+                src="/assets/melanoma-nci.jpg"
+                alt="Clinical photograph of a melanoma on skin, from the U.S. National Cancer Institute."
+                width="1600"
+                height="1113"
+                loading="lazy"
+              >
+              <div class="scope-scan" aria-hidden="true"></div>
             </div>
-            <dl class="facts-board">
-              <div>
-                <dt>Most common U.S. cancer</dt>
-                <dd>Skin cancer</dd>
-              </div>
-              <div>
-                <dt>Lifetime risk</dt>
-                <dd>1 in 5</dd>
-              </div>
-              <div>
-                <dt>Living with melanoma</dt>
-                <dd>1.57M</dd>
-              </div>
-              <div>
-                <dt>Among skin cancers</dt>
-                <dd>Most deaths</dd>
-              </div>
-            </dl>
+            <figcaption>NCI clinical photo · public domain</figcaption>
+          </figure>
+
+          <div class="why-story">
+            <p class="kicker">Context</p>
+            <h2 id="why-title">Look closer.</h2>
+            <p class="why-lede">Melanoma is uncommon among skin cancers — and the one that kills most often when missed.</p>
+
+            <div class="fact-stage" aria-live="polite">
+              <p class="fact-value" data-fact-value>1 in 5</p>
+              <p class="fact-label" data-fact-label>Americans develop skin cancer in their lifetime</p>
+            </div>
+
+            <div class="fact-dials" role="tablist" aria-label="Prevalence facts">
+              <button type="button" class="fact-dial" role="tab" data-fact="0" aria-selected="true">
+                <span>01</span> Lifetime risk
+              </button>
+              <button type="button" class="fact-dial" role="tab" data-fact="1" aria-selected="false">
+                <span>02</span> Commonness
+              </button>
+              <button type="button" class="fact-dial" role="tab" data-fact="2" aria-selected="false">
+                <span>03</span> Living with it
+              </button>
+              <button type="button" class="fact-dial" role="tab" data-fact="3" aria-selected="false">
+                <span>04</span> Deadliness
+              </button>
+            </div>
+
             <p class="note why-sources">
-              Sources:
-              <a href="https://www.cdc.gov/skin-cancer/about/">CDC</a>,
-              <a href="https://www.aad.org/media/stats-skin-cancer">AAD</a>,
-              <a href="https://seer.cancer.gov/statfacts/html/melan.html">SEER</a>.
-              Educational only — not a diagnostic tool.
+              <a href="https://www.cdc.gov/skin-cancer/about/">CDC</a> ·
+              <a href="https://www.aad.org/media/stats-skin-cancer">AAD</a> ·
+              <a href="https://seer.cancer.gov/statfacts/html/melan.html">SEER</a>
             </p>
           </div>
         </div>
