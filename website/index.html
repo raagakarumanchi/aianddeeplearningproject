@@ -9,18 +9,17 @@
     <link rel="icon" href="/logo.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <script src="/models.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
 
-    <div class="night">
+    <div class="chrome">
       <p class="demo-banner">
-        Columbia · STAT UN3108 · Course demo · Not a diagnostic tool
+        Columbia University · STAT UN3108 · Applied Deep Learning and AI · Educational course demo · Not a diagnostic tool
       </p>
-
       <header class="top">
         <a class="mark" href="/" aria-label="Lesion Lab home">
           <img src="/logo.png" alt="" width="28" height="28">
@@ -33,21 +32,24 @@
           <a href="#method">Method</a>
           <a href="#disclaimer">Disclaimer</a>
         </nav>
-        <a class="cta cta-light header-cta" href="#try">Try the demo →</a>
+        <a class="cta cta-light header-cta" href="#try">Open the demo</a>
       </header>
+    </div>
 
+    <div class="night">
       <section class="hero" aria-labelledby="hero-title" data-parallax>
         <div class="hero-copy">
+          <p class="kicker night-kicker">Columbia STAT UN3108</p>
           <h1 id="hero-title">
             Two models.<br>
             <span class="accent">One shared test set.</span>
           </h1>
           <p class="lede">
-            Custom CNN vs ResNet18 on SIIM–ISIC for Columbia STAT UN3108 educational use only.
+            A held-out comparison of a custom convolutional network and ResNet18 on SIIM–ISIC melanoma images, prepared as a course demonstration.
           </p>
           <div class="hero-actions">
-            <a class="cta cta-accent" href="#try">Try the demo</a>
-            <a class="cta cta-ghost" href="#results">See results</a>
+            <a class="cta cta-accent" href="#try">Open the demo</a>
+            <a class="cta cta-ghost" href="#results">View results</a>
           </div>
         </div>
 
@@ -77,7 +79,7 @@
       <div class="day">
         <section id="results" class="panel results" aria-labelledby="results-title" data-results="baseline">
           <p class="kicker accent-text">Results</p>
-          <h2 id="results-title">What we <span class="accent">observed</span></h2>
+          <h2 id="results-title">Held-out <span class="accent">findings</span></h2>
 
           <div class="observe-grid">
             <div>
@@ -92,7 +94,7 @@
                   <dd data-count="0.121" data-format="decimal3">0.121</dd>
                 </div>
               </dl>
-              <p class="note">ResNet18 held-out leaders. Custom CNN: 0.724 ROC-AUC · 0.036 AP.</p>
+              <p class="note">ResNet18 on the frozen test split. Custom CNN: 0.724 ROC-AUC · 0.036 average precision.</p>
             </div>
             <div>
               <h3>Where they differ</h3>
@@ -326,8 +328,8 @@
 
         <section id="try" class="panel try" aria-labelledby="try-title" data-demo>
           <div class="panel-head">
-            <h2 id="try-title">Try it yourself</h2>
-            <p>Upload an image · score with validation thresholds · course use only</p>
+            <h2 id="try-title">Interactive demonstration</h2>
+            <p>Score an uploaded image with validation-chosen thresholds. Course use only.</p>
           </div>
 
           <div class="try-grid">
