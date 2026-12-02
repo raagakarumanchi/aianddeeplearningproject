@@ -4,580 +4,627 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Lesion Lab is a Columbia STAT UN3108 course demo comparing a custom CNN and ResNet18 on held-out melanoma images.">
-    <meta name="theme-color" content="#f4f6f6">
+    <meta name="theme-color" content="#050505">
     <title>Lesion Lab · Columbia STAT UN3108 demo</title>
     <link rel="icon" href="/logo.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
     <script src="/models.js" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <p class="demo-banner">
-      Columbia University · STAT UN3108 · Applied Deep Learning and AI · Course demo · Not a diagnostic tool
-    </p>
 
-    <header class="top">
-      <a class="mark" href="/" aria-label="Lesion Lab home">
-        <img src="/logo.png" alt="" width="28" height="28">
-        <span>Lesion Lab</span>
-      </a>
-      <nav aria-label="Main">
-        <a href="#try">Try it</a>
-        <a href="#why">Background</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#dataset">Dataset</a>
-        <a href="#results">Results</a>
-        <a href="#models">Models</a>
-        <a href="#method">Method</a>
-        <a href="#references">References</a>
-        <a href="https://github.com/raagakarumanchi/aianddeeplearningproject">Code</a>
-      </nav>
-      <a class="cta cta-plain header-cta" href="#try">Try demo</a>
-    </header>
+    <div class="night">
+      <p class="demo-banner">
+        Columbia University · STAT UN3108 · Applied Deep Learning and AI · Course demo · Not a diagnostic tool
+      </p>
+
+      <header class="top">
+        <a class="mark" href="/" aria-label="Lesion Lab home">
+          <img src="/logo.png" alt="" width="28" height="28">
+          <span>Lesion Lab</span>
+        </a>
+        <nav aria-label="Main">
+          <a href="#why">Background</a>
+          <a href="#try">Demo</a>
+          <a href="#results">Results</a>
+          <a href="#method">Method</a>
+          <a href="#disclaimer">Disclaimer</a>
+        </nav>
+        <a class="cta cta-light header-cta" href="#try">Try the demo →</a>
+      </header>
+    </div>
 
     <main id="main">
       <section class="hero" aria-labelledby="hero-title" data-parallax>
         <div class="hero-copy">
-          <p class="kicker">Columbia · STAT UN3108</p>
           <h1 id="hero-title">
-            Lesion Lab
+            Two models.<br>
+            <span class="accent">One shared test set.</span>
           </h1>
-          <p class="hero-sub">
-            A <em>research demo</em> for <em>melanoma classification</em>
-          </p>
           <p class="lede">
-            Compare a custom CNN and ResNet18 on held-out SIIM–ISIC images, with cited background and an interactive course demo.
+            Custom CNN vs ResNet18 on SIIM–ISIC for Columbia STAT UN3108 educational use only.
           </p>
           <div class="hero-actions">
-            <a class="cta cta-plain" href="#try">Try the demo</a>
-            <a class="cta ghost" href="#why">Read the background</a>
+            <a class="cta cta-accent" href="#try">Try the demo</a>
+            <a class="cta cta-ghost" href="#results">See results</a>
           </div>
         </div>
-        <figure class="hero-media">
-          <img
-            src="/assets/melanoma-nci.jpg"
-            alt="Clinical photograph of a melanoma on skin, from the U.S. National Cancer Institute."
-            width="1600"
-            height="1113"
-            data-core
-          >
+
+        <figure class="hero-specimen">
+          <div class="viewfinder">
+            <span class="vf vf-tl" aria-hidden="true"></span>
+            <span class="vf vf-tr" aria-hidden="true"></span>
+            <span class="vf vf-bl" aria-hidden="true"></span>
+            <span class="vf vf-br" aria-hidden="true"></span>
+            <img
+              src="/assets/melanoma-nci.jpg"
+              alt="Clinical photograph of a melanoma on skin, from the U.S. National Cancer Institute."
+              width="1600"
+              height="1113"
+              data-core
+            >
+          </div>
           <figcaption>
-            Melanoma clinical photograph · National Cancer Institute · public domain
+            Melanoma clinical photograph · NCI · public domain
             <sup><a href="#ref-nci-photo">8</a></sup>
           </figcaption>
         </figure>
       </section>
 
-      <section id="try" class="panel try" aria-labelledby="try-title" data-demo>
-        <div class="panel-head">
-          <h2 id="try-title">Interactive demo</h2>
-          <p>Upload an image · score with validation thresholds · course use only</p>
-        </div>
+      <div class="day">
+        <section id="results" class="panel results" aria-labelledby="results-title" data-results="baseline">
+          <p class="kicker accent-text">Results</p>
+          <h2 id="results-title">What we <span class="accent">observed</span></h2>
 
-        <div class="try-grid">
-          <form class="try-form" id="demo-form">
-            <label class="drop" data-drop for="demo-file">
-              <input id="demo-file" name="image" type="file" accept="image/*" required>
-              <span class="drop-title">Upload an image</span>
-              <span class="drop-note">JPG or PNG · maximum 8MB</span>
-            </label>
-
-            <div class="try-controls">
-              <div class="try-models" role="group" aria-label="Demo model">
-                <button type="button" class="lens-button" data-demo-model="cnn" aria-pressed="false">Custom CNN</button>
-                <button type="button" class="lens-button" data-demo-model="resnet18" aria-pressed="true">ResNet18</button>
+          <div class="observe-grid">
+            <div>
+              <h3>Overall performance</h3>
+              <dl class="big-metrics">
+                <div>
+                  <dt>ROC-AUC</dt>
+                  <dd data-count="0.858" data-format="decimal3">0.858</dd>
+                </div>
+                <div>
+                  <dt>Avg precision</dt>
+                  <dd data-count="0.121" data-format="decimal3">0.121</dd>
+                </div>
+              </dl>
+              <p class="note">ResNet18 held-out scores. Custom CNN: 0.724 ROC-AUC · 0.036 AP.</p>
+            </div>
+            <div>
+              <h3>Where they differ</h3>
+              <p class="stage-note" data-stage-note>ResNet18 ranks better on held-out test.</p>
+              <div class="schematics" aria-hidden="true">
+                <div class="schematic">
+                  <span>Custom CNN</span>
+                  <svg viewBox="0 0 160 72" width="160" height="72">
+                    <rect x="8" y="24" width="28" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <rect x="48" y="18" width="28" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <rect x="88" y="12" width="28" height="48" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M36 36h12M76 36h12M116 36h12" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="140" cy="28" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="140" cy="44" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                </div>
+                <div class="schematic">
+                  <span>ResNet18</span>
+                  <svg viewBox="0 0 160 72" width="160" height="72">
+                    <rect x="8" y="24" width="28" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <rect x="48" y="18" width="28" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <rect x="88" y="12" width="28" height="48" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M36 36h12M76 36h12M116 36h12" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M22 48c0 14 20 14 40 0 20-14 40-14 60 0" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="140" cy="28" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="140" cy="44" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                  </svg>
+                </div>
               </div>
-              <button type="submit" class="cta cta-plain" id="demo-run">Score image</button>
+            </div>
+          </div>
+
+          <div class="lens" role="tablist" aria-label="Compare by">
+            <button type="button" role="tab" class="lens-button" data-lens="ranking" aria-selected="true">Ranking</button>
+            <button type="button" role="tab" class="lens-button" data-lens="detection" aria-selected="false">Detection</button>
+            <button type="button" role="tab" class="lens-button" data-lens="alerts" aria-selected="false">False alarms</button>
+          </div>
+
+          <div class="stage" data-stage="ranking">
+            <div class="stage-copy" aria-live="polite">
+              <p class="stage-label" data-stage-label>Who ranks melanoma higher?</p>
             </div>
 
-            <div class="try-actions">
-              <button type="button" class="text-link" data-sample="/assets/melanoma-nci.jpg">Use NCI sample photo</button>
-              <a class="text-link" href="/api/evaluation">Aggregate JSON</a>
+            <div class="bars" data-bars aria-hidden="false">
+              <div class="bar-row" data-metric="roc_auc">
+                <span>ROC-AUC</span>
+                <div class="bar-track">
+                  <div class="bar cnn" data-bar="cnn-roc" style="--value:0.724"></div>
+                  <div class="bar resnet" data-bar="resnet-roc" style="--value:0.858"></div>
+                </div>
+                <div class="bar-vals">
+                  <strong data-val="cnn-roc">0.724</strong>
+                  <strong data-val="resnet-roc">0.858</strong>
+                </div>
+              </div>
+              <div class="bar-row" data-metric="average_precision">
+                <span>Avg precision</span>
+                <div class="bar-track">
+                  <div class="bar cnn" data-bar="cnn-ap" style="--value:0.036"></div>
+                  <div class="bar resnet" data-bar="resnet-ap" style="--value:0.121"></div>
+                </div>
+                <div class="bar-vals">
+                  <strong data-val="cnn-ap">0.036</strong>
+                  <strong data-val="resnet-ap">0.121</strong>
+                </div>
+              </div>
             </div>
-          </form>
 
-          <aside class="try-result" aria-live="polite">
-            <img class="try-preview" id="demo-preview" alt="Selected upload preview" hidden>
-            <p class="try-status" id="demo-status">Choose a model, upload a photo, and run the course demo.</p>
-            <dl class="try-metrics" id="demo-metrics" hidden>
+            <div class="grid-view" data-grid hidden>
+              <div class="grid-lane" data-focus="cnn">
+                <div class="grid-meta">
+                  <strong>Custom CNN</strong>
+                  <span data-grid-count="cnn">84 / 116</span>
+                </div>
+                <div class="dot-grid" data-dots="cnn" aria-hidden="true"></div>
+              </div>
+              <div class="grid-lane" data-focus="resnet18">
+                <div class="grid-meta">
+                  <strong>ResNet18</strong>
+                  <span data-grid-count="resnet18">18 / 116</span>
+                </div>
+                <div class="dot-grid" data-dots="resnet18" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="duel" role="group" aria-label="Model comparison">
+            <button type="button" class="lane" data-focus="cnn" aria-pressed="false">
+              <h3>Custom CNN</h3>
+              <dl>
+                <div>
+                  <dt>ROC-AUC</dt>
+                  <dd data-count="0.724" data-format="decimal3">0.724</dd>
+                </div>
+                <div>
+                  <dt>Avg precision</dt>
+                  <dd data-count="0.036" data-format="decimal3">0.036</dd>
+                </div>
+                <div>
+                  <dt>Detected</dt>
+                  <dd><span data-count="84" data-format="int">84</span><span>/116</span></dd>
+                </div>
+                <div>
+                  <dt>False positives</dt>
+                  <dd data-count="2585" data-format="int">2,585</dd>
+                </div>
+              </dl>
+            </button>
+
+            <div class="vs" aria-hidden="true">vs</div>
+
+            <button type="button" class="lane lane-lead" data-focus="resnet18" aria-pressed="true">
+              <h3>ResNet18</h3>
+              <dl>
+                <div>
+                  <dt>ROC-AUC</dt>
+                  <dd data-count="0.858" data-format="decimal3">0.858</dd>
+                </div>
+                <div>
+                  <dt>Avg precision</dt>
+                  <dd data-count="0.121" data-format="decimal3">0.121</dd>
+                </div>
+                <div>
+                  <dt>Detected</dt>
+                  <dd><span data-count="18" data-format="int">18</span><span>/116</span></dd>
+                </div>
+                <div>
+                  <dt>False positives</dt>
+                  <dd data-count="100" data-format="int">100</dd>
+                </div>
+              </dl>
+            </button>
+          </div>
+
+          <p class="note" data-insight>
+            ResNet18 ranks better (+0.135 ROC-AUC). At validation-chosen thresholds, the CNN finds more melanomas and far more false positives.
+            <sup><a href="#ref-report">4</a></sup>
+          </p>
+
+          <div class="figure-stack">
+            <figure>
+              <img
+                src="/assets/roc-pr-curves.png"
+                alt="ROC and precision-recall curves comparing the custom CNN and ResNet18 on the held-out test set."
+                width="1000"
+                height="400"
+                loading="lazy"
+              >
+              <figcaption>
+                Figure 4. Held-out ROC and precision–recall curves for the custom CNN and ResNet18.
+                Generated from this project’s frozen evaluation exports.
+                <sup><a href="#ref-report">4</a></sup>
+              </figcaption>
+            </figure>
+            <div class="gallery-grid">
+              <figure>
+                <img
+                  src="/assets/cnn-training.png"
+                  alt="Training and validation curves for the custom CNN baseline."
+                  width="900"
+                  height="300"
+                  loading="lazy"
+                >
+                <figcaption>
+                  Figure 5. Custom CNN training curves from the saved baseline run.
+                  <sup><a href="#ref-report">4</a></sup>
+                </figcaption>
+              </figure>
+              <figure>
+                <img
+                  src="/assets/resnet18-training.png"
+                  alt="Training and validation curves for ResNet18."
+                  width="900"
+                  height="300"
+                  loading="lazy"
+                >
+                <figcaption>
+                  Figure 6. ResNet18 training curves from the saved baseline run.
+                  <sup><a href="#ref-report">4</a></sup>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="links">
+            <a href="https://github.com/raagakarumanchi/aianddeeplearningproject/blob/main/results/splits/evaluation/report.md">Full report</a>
+            <a href="/api/evaluation">Aggregate JSON</a>
+          </div>
+        </section>
+
+        <section id="dataset" class="panel dataset" aria-labelledby="dataset-title">
+          <div class="dataset-strip">
+            <p class="kicker accent-text" id="dataset-title">Dataset</p>
+            <dl class="stat-strip">
               <div>
-                <dt>Model</dt>
-                <dd id="demo-model-name">ResNet18</dd>
+                <dt>Task</dt>
+                <dd>Binary classification</dd>
               </div>
               <div>
-                <dt>Probability</dt>
-                <dd id="demo-probability">—</dd>
+                <dt>Data</dt>
+                <dd>Clinical skin lesion images</dd>
               </div>
               <div>
-                <dt>Threshold</dt>
-                <dd id="demo-threshold">—</dd>
+                <dt>Split</dt>
+                <dd>Train / validation / test</dd>
               </div>
               <div>
-                <dt>Decision</dt>
-                <dd id="demo-decision">—</dd>
+                <dt>Test images</dt>
+                <dd>6,623</dd>
               </div>
             </dl>
-            <p class="note" id="demo-disclaimer">
-              Demo for Columbia STAT UN3108. Not a medical diagnosis.
-            </p>
-          </aside>
-        </div>
-      </section>
+          </div>
+          <div class="info-grid">
+            <article>
+              <h3>Source data</h3>
+              <p>
+                Training and evaluation use the SIIM–ISIC Melanoma Classification 2020 challenge metadata and dermoscopic images.
+                The competition task is binary melanoma versus non-melanoma prediction.
+                <sup><a href="#ref-isic">6</a></sup>
+              </p>
+            </article>
+            <article>
+              <h3>Held-out composition</h3>
+              <p>
+                Our frozen test split contains 6,623 images from 412 patients, including 116 melanoma images (about 1.75% prevalence).
+                Patients appear in only one of train, validation, or test.
+                <sup><a href="#ref-report">4</a></sup>
+              </p>
+            </article>
+            <article>
+              <h3>Selection rules</h3>
+              <p>
+                Checkpoints were selected by validation ROC-AUC.
+                Operating thresholds were chosen by maximizing validation F1, then applied once to the untouched test set.
+                <sup><a href="#ref-report">4</a></sup>
+              </p>
+            </article>
+          </div>
+        </section>
 
-      <section id="why" class="why-scene" aria-labelledby="why-title" data-why>
-        <div class="why-orbit" aria-hidden="true">
-          <span class="why-ring why-ring-a"></span>
-          <span class="why-ring why-ring-b"></span>
-          <span class="why-ring why-ring-c"></span>
-        </div>
+        <section id="try" class="panel try" aria-labelledby="try-title" data-demo>
+          <div class="panel-head">
+            <h2 id="try-title">Try it yourself</h2>
+            <p>Upload an image · score with validation thresholds · course use only</p>
+          </div>
 
-        <div class="why-layout">
-          <figure class="scope">
-            <div class="scope-glass">
+          <div class="try-grid">
+            <form class="try-form" id="demo-form">
+              <label class="drop" data-drop for="demo-file">
+                <input id="demo-file" name="image" type="file" accept="image/*" required>
+                <span class="drop-icon" aria-hidden="true">↑</span>
+                <span class="drop-title">Upload an image</span>
+                <span class="drop-note">PNG, JPG, or JPEG · maximum 8MB</span>
+              </label>
+
+              <div class="try-controls">
+                <div class="try-models" role="group" aria-label="Demo model">
+                  <button type="button" class="lens-button" data-demo-model="cnn" aria-pressed="false">Custom CNN</button>
+                  <button type="button" class="lens-button" data-demo-model="resnet18" aria-pressed="true">ResNet18</button>
+                </div>
+                <button type="submit" class="cta cta-accent" id="demo-run">Score image</button>
+              </div>
+
+              <div class="try-actions">
+                <button type="button" class="text-link" data-sample="/assets/melanoma-nci.jpg">Use NCI sample photo</button>
+                <a class="text-link" href="/api/evaluation">Aggregate JSON</a>
+              </div>
+            </form>
+
+            <div class="try-arrow" aria-hidden="true">→</div>
+
+            <aside class="try-result" aria-live="polite">
+              <p class="kicker">Model output</p>
+              <img class="try-preview" id="demo-preview" alt="Selected upload preview" hidden>
+              <p class="try-status" id="demo-status">Choose a model, upload a photo, and run the course demo.</p>
+              <dl class="try-metrics" id="demo-metrics" hidden>
+                <div>
+                  <dt>Model</dt>
+                  <dd id="demo-model-name">ResNet18</dd>
+                </div>
+                <div>
+                  <dt>Probability</dt>
+                  <dd id="demo-probability">—</dd>
+                </div>
+                <div>
+                  <dt>Threshold</dt>
+                  <dd id="demo-threshold">—</dd>
+                </div>
+                <div>
+                  <dt>Decision</dt>
+                  <dd id="demo-decision">—</dd>
+                </div>
+              </dl>
+              <p class="note" id="demo-disclaimer">
+                Demo for Columbia STAT UN3108. Not a medical diagnosis.
+              </p>
+            </aside>
+          </div>
+
+          <p id="disclaimer" class="danger-bar">
+            This model can be wrong. DO NOT USE SCORES TO MAKE MEDICAL DECISIONS.
+          </p>
+        </section>
+
+        <section id="why" class="panel why-scene" aria-labelledby="why-title" data-why>
+          <p class="kicker accent-text">Background</p>
+          <h2 id="why-title">Why it matters</h2>
+          <p class="why-lede">
+            Skin cancer is the most common cancer in the United States.
+            Melanoma is less common than basal- and squamous-cell cancers, but it causes more deaths because it can metastasize.
+            <sup><a href="#ref-cdc-about">1</a></sup>
+          </p>
+
+          <div class="why-layout">
+            <figure class="scope">
+              <div class="scope-glass">
+                <img
+                  src="/assets/melanoma-nci.jpg"
+                  alt="Clinical photograph of a melanoma on skin, from the U.S. National Cancer Institute."
+                  width="1600"
+                  height="1113"
+                  loading="lazy"
+                >
+              </div>
+              <figcaption>
+                Figure 1. Melanoma on skin.
+                National Cancer Institute / AV Number: AV-8500-3851; public domain.
+                <a href="https://commons.wikimedia.org/wiki/File:Melanoma.jpg">Source</a>.
+              </figcaption>
+            </figure>
+
+            <div class="why-story">
+              <div class="fact-stage" aria-live="polite">
+                <p class="fact-value" data-fact-value>1 in 5</p>
+                <p class="fact-label" data-fact-label>Americans develop skin cancer in their lifetime <sup><a href="#ref-aad">2</a></sup></p>
+              </div>
+              <div class="fact-chips" role="tablist" aria-label="Prevalence facts">
+                <button type="button" class="fact-chip" role="tab" data-fact="0" aria-selected="true">Lifetime risk</button>
+                <button type="button" class="fact-chip" role="tab" data-fact="1" aria-selected="false">Commonness</button>
+                <button type="button" class="fact-chip" role="tab" data-fact="2" aria-selected="false">Living with it</button>
+                <button type="button" class="fact-chip" role="tab" data-fact="3" aria-selected="false">Deadliness</button>
+                <button type="button" class="fact-chip" role="tab" data-fact="4" aria-selected="false">Incidence</button>
+                <button type="button" class="fact-chip" role="tab" data-fact="5" aria-selected="false">Survival</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-grid">
+            <article>
+              <h3>Clinical stakes</h3>
+              <p>
+                About 9,500 people in the U.S. are diagnosed with skin cancer every day.
+                <sup><a href="#ref-aad">2</a></sup>
+                Melanoma’s age-adjusted incidence is about 22.3 per 100,000 people per year, with a death rate near 2.0 per 100,000.
+                <sup><a href="#ref-seer">3</a></sup>
+              </p>
+            </article>
+            <article>
+              <h3>Why machine learning</h3>
+              <p>
+                Dermoscopic classification is difficult under severe class imbalance: in our held-out split, melanoma is only about 1.75% of images.
+                Ranking quality (ROC-AUC / average precision) and thresholded errors must be reported together.
+                <sup><a href="#ref-report">4</a></sup>
+              </p>
+            </article>
+            <article>
+              <h3>Course framing</h3>
+              <p>
+                Lesion Lab is a STAT UN3108 course demo at Columbia University.
+                It is educational research, not a clinically validated diagnostic device, and should not be used for medical decisions.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section id="gallery" class="panel gallery" aria-labelledby="gallery-title">
+          <div class="panel-head">
+            <h2 id="gallery-title">Clinical reference images</h2>
+            <p>Public-domain NCI visuals used for education</p>
+          </div>
+          <div class="gallery-grid">
+            <figure>
               <img
                 src="/assets/melanoma-nci.jpg"
-                alt="Clinical photograph of a melanoma on skin, from the U.S. National Cancer Institute."
+                alt="Clinical photograph of melanoma on skin from the National Cancer Institute."
                 width="1600"
                 height="1113"
                 loading="lazy"
               >
-              <div class="scope-scan" aria-hidden="true"></div>
-            </div>
-            <figcaption>
-              Figure 1. Melanoma on skin.
-              National Cancer Institute / AV Number: AV-8500-3851; public domain.
-              <a href="https://commons.wikimedia.org/wiki/File:Melanoma.jpg">Source</a>.
-            </figcaption>
-          </figure>
-
-          <div class="why-story">
-            <p class="kicker">Background</p>
-            <h2 id="why-title">Why it matters</h2>
-            <p class="why-lede">
-              Skin cancer is the most common cancer in the United States.
-              Melanoma is less common than basal- and squamous-cell cancers, but it causes more deaths because it can metastasize.
-              <sup><a href="#ref-cdc-about">1</a></sup>
-            </p>
-
-            <div class="fact-stage" aria-live="polite">
-              <p class="fact-value" data-fact-value>1 in 5</p>
-              <p class="fact-label" data-fact-label>Americans develop skin cancer in their lifetime <sup><a href="#ref-aad">2</a></sup></p>
-            </div>
-
-            <div class="fact-chips" role="tablist" aria-label="Prevalence facts">
-              <button type="button" class="fact-chip" role="tab" data-fact="0" aria-selected="true">Lifetime risk</button>
-              <button type="button" class="fact-chip" role="tab" data-fact="1" aria-selected="false">Commonness</button>
-              <button type="button" class="fact-chip" role="tab" data-fact="2" aria-selected="false">Living with it</button>
-              <button type="button" class="fact-chip" role="tab" data-fact="3" aria-selected="false">Deadliness</button>
-              <button type="button" class="fact-chip" role="tab" data-fact="4" aria-selected="false">Incidence</button>
-              <button type="button" class="fact-chip" role="tab" data-fact="5" aria-selected="false">Survival</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="info-grid">
-          <article>
-            <h3>Clinical stakes</h3>
-            <p>
-              About 9,500 people in the U.S. are diagnosed with skin cancer every day.
-              <sup><a href="#ref-aad">2</a></sup>
-              Melanoma’s age-adjusted incidence is about 22.3 per 100,000 people per year, with a death rate near 2.0 per 100,000.
-              <sup><a href="#ref-seer">3</a></sup>
-            </p>
-          </article>
-          <article>
-            <h3>Why machine learning</h3>
-            <p>
-              Dermoscopic classification is difficult under severe class imbalance: in our held-out split, melanoma is only about 1.75% of images.
-              Ranking quality (ROC-AUC / average precision) and thresholded errors must be reported together.
-              <sup><a href="#ref-report">4</a></sup>
-            </p>
-          </article>
-          <article>
-            <h3>Course framing</h3>
-            <p>
-              Lesion Lab is a STAT UN3108 course demo at Columbia University.
-              It is educational research, not a clinically validated diagnostic device, and should not be used for medical decisions.
-            </p>
-          </article>
-        </div>
-      </section>
-
-      <section id="gallery" class="panel gallery" aria-labelledby="gallery-title">
-        <div class="panel-head">
-          <h2 id="gallery-title">Clinical reference images</h2>
-          <p>Public-domain NCI visuals used for education</p>
-        </div>
-        <div class="gallery-grid">
-          <figure>
-            <img
-              src="/assets/melanoma-nci.jpg"
-              alt="Clinical photograph of melanoma on skin from the National Cancer Institute."
-              width="1600"
-              height="1113"
-              loading="lazy"
-            >
-            <figcaption>
-              Figure 2. Melanoma clinical photograph.
-              National Cancer Institute; public domain.
-              <a href="https://commons.wikimedia.org/wiki/File:Melanoma.jpg">Wikimedia Commons</a>.
-            </figcaption>
-          </figure>
-          <figure>
-            <img
-              src="/assets/abcd-nci.jpg"
-              alt="NCI diagram comparing melanoma features with a normal mole using the ABCD rule."
-              width="1050"
-              height="1400"
-              loading="lazy"
-            >
-            <figcaption>
-              Figure 3. ABCD rule for melanoma versus a normal mole.
-              National Cancer Institute Visuals Online; public domain.
-              <a href="https://commons.wikimedia.org/wiki/File:Melanoma_vs_normal_mole_ABCD_rule_NCI_Visuals_Online.jpg">Wikimedia Commons</a>.
-            </figcaption>
-          </figure>
-        </div>
-        <p class="note">
-          The ABCD criteria summarize asymmetry, border irregularity, color variation, and diameter as educational warning signs, not a diagnosis.
-          <sup><a href="#ref-abcd">5</a></sup>
-        </p>
-      </section>
-
-      <section id="dataset" class="panel dataset" aria-labelledby="dataset-title">
-        <div class="panel-head">
-          <h2 id="dataset-title">Dataset and protocol</h2>
-          <p>SIIM–ISIC 2020 · patient-disjoint evaluation</p>
-        </div>
-        <div class="info-grid">
-          <article>
-            <h3>Source data</h3>
-            <p>
-              Training and evaluation use the SIIM–ISIC Melanoma Classification 2020 challenge metadata and dermoscopic images.
-              The competition task is binary melanoma versus non-melanoma prediction.
-              <sup><a href="#ref-isic">6</a></sup>
-            </p>
-          </article>
-          <article>
-            <h3>Held-out composition</h3>
-            <p>
-              Our frozen test split contains 6,623 images from 412 patients, including 116 melanoma images (about 1.75% prevalence).
-              Patients appear in only one of train, validation, or test.
-              <sup><a href="#ref-report">4</a></sup>
-            </p>
-          </article>
-          <article>
-            <h3>Selection rules</h3>
-            <p>
-              Checkpoints were selected by validation ROC-AUC.
-              Operating thresholds were chosen by maximizing validation F1, then applied once to the untouched test set.
-              <sup><a href="#ref-report">4</a></sup>
-            </p>
-          </article>
-        </div>
-        <dl class="stat-strip">
-          <div>
-            <dt>Test images</dt>
-            <dd>6,623</dd>
-          </div>
-          <div>
-            <dt>Test patients</dt>
-            <dd>412</dd>
-          </div>
-          <div>
-            <dt>Melanoma images</dt>
-            <dd>116</dd>
-          </div>
-          <div>
-            <dt>Always-negative accuracy</dt>
-            <dd>0.9825</dd>
-          </div>
-        </dl>
-      </section>
-
-      <section id="results" class="panel results" aria-labelledby="results-title" data-results="baseline">
-        <div class="panel-head">
-          <h2 id="results-title">Held-out test</h2>
-          <p>6,623 images · 116 melanoma · patient-disjoint</p>
-        </div>
-
-        <div class="lens" role="tablist" aria-label="Compare by">
-          <button type="button" role="tab" class="lens-button" data-lens="ranking" aria-selected="true">Ranking</button>
-          <button type="button" role="tab" class="lens-button" data-lens="detection" aria-selected="false">Detection</button>
-          <button type="button" role="tab" class="lens-button" data-lens="alerts" aria-selected="false">False alarms</button>
-        </div>
-
-        <div class="stage" data-stage="ranking">
-          <div class="stage-copy" aria-live="polite">
-            <p class="stage-label" data-stage-label>Who ranks melanoma higher?</p>
-            <p class="stage-note" data-stage-note>ResNet18 leads on ROC-AUC and average precision.</p>
-          </div>
-
-          <div class="bars" data-bars aria-hidden="false">
-            <div class="bar-row" data-metric="roc_auc">
-              <span>ROC-AUC</span>
-              <div class="bar-track">
-                <div class="bar cnn" data-bar="cnn-roc" style="--value:0.724"></div>
-                <div class="bar resnet" data-bar="resnet-roc" style="--value:0.858"></div>
-              </div>
-              <div class="bar-vals">
-                <strong data-val="cnn-roc">0.724</strong>
-                <strong data-val="resnet-roc">0.858</strong>
-              </div>
-            </div>
-            <div class="bar-row" data-metric="average_precision">
-              <span>Avg precision</span>
-              <div class="bar-track">
-                <div class="bar cnn" data-bar="cnn-ap" style="--value:0.036"></div>
-                <div class="bar resnet" data-bar="resnet-ap" style="--value:0.121"></div>
-              </div>
-              <div class="bar-vals">
-                <strong data-val="cnn-ap">0.036</strong>
-                <strong data-val="resnet-ap">0.121</strong>
-              </div>
-            </div>
-          </div>
-
-          <div class="grid-view" data-grid hidden>
-            <div class="grid-lane" data-focus="cnn">
-              <div class="grid-meta">
-                <strong>Custom CNN</strong>
-                <span data-grid-count="cnn">84 / 116</span>
-              </div>
-              <div class="dot-grid" data-dots="cnn" aria-hidden="true"></div>
-            </div>
-            <div class="grid-lane" data-focus="resnet18">
-              <div class="grid-meta">
-                <strong>ResNet18</strong>
-                <span data-grid-count="resnet18">18 / 116</span>
-              </div>
-              <div class="dot-grid" data-dots="resnet18" aria-hidden="true"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="duel" role="group" aria-label="Model comparison">
-          <button type="button" class="lane" data-focus="cnn" aria-pressed="false">
-            <h3>Custom CNN</h3>
-            <dl>
-              <div>
-                <dt>ROC-AUC</dt>
-                <dd data-count="0.724" data-format="decimal3">0.724</dd>
-              </div>
-              <div>
-                <dt>Avg precision</dt>
-                <dd data-count="0.036" data-format="decimal3">0.036</dd>
-              </div>
-              <div>
-                <dt>Detected</dt>
-                <dd><span data-count="84" data-format="int">84</span><span>/116</span></dd>
-              </div>
-              <div>
-                <dt>False positives</dt>
-                <dd data-count="2585" data-format="int">2,585</dd>
-              </div>
-            </dl>
-          </button>
-
-          <div class="vs" aria-hidden="true">vs</div>
-
-          <button type="button" class="lane lane-lead" data-focus="resnet18" aria-pressed="true">
-            <h3>ResNet18</h3>
-            <dl>
-              <div>
-                <dt>ROC-AUC</dt>
-                <dd data-count="0.858" data-format="decimal3">0.858</dd>
-              </div>
-              <div>
-                <dt>Avg precision</dt>
-                <dd data-count="0.121" data-format="decimal3">0.121</dd>
-              </div>
-              <div>
-                <dt>Detected</dt>
-                <dd><span data-count="18" data-format="int">18</span><span>/116</span></dd>
-              </div>
-              <div>
-                <dt>False positives</dt>
-                <dd data-count="100" data-format="int">100</dd>
-              </div>
-            </dl>
-          </button>
-        </div>
-
-        <p class="note" data-insight>
-          ResNet18 ranks better (+0.135 ROC-AUC). At validation-chosen thresholds, the CNN finds more melanomas and far more false positives.
-          <sup><a href="#ref-report">4</a></sup>
-        </p>
-
-        <div class="figure-stack">
-          <figure>
-            <img
-              src="/assets/roc-pr-curves.png"
-              alt="ROC and precision-recall curves comparing the custom CNN and ResNet18 on the held-out test set."
-              width="1000"
-              height="400"
-              loading="lazy"
-            >
-            <figcaption>
-              Figure 4. Held-out ROC and precision–recall curves for the custom CNN and ResNet18.
-              Generated from this project’s frozen evaluation exports.
-              <sup><a href="#ref-report">4</a></sup>
-            </figcaption>
-          </figure>
-          <div class="gallery-grid">
-            <figure>
-              <img
-                src="/assets/cnn-training.png"
-                alt="Training and validation curves for the custom CNN baseline."
-                width="900"
-                height="300"
-                loading="lazy"
-              >
               <figcaption>
-                Figure 5. Custom CNN training curves from the saved baseline run.
-                <sup><a href="#ref-report">4</a></sup>
+                Figure 2. Melanoma clinical photograph.
+                National Cancer Institute; public domain.
+                <a href="https://commons.wikimedia.org/wiki/File:Melanoma.jpg">Wikimedia Commons</a>.
               </figcaption>
             </figure>
             <figure>
               <img
-                src="/assets/resnet18-training.png"
-                alt="Training and validation curves for ResNet18."
-                width="900"
-                height="300"
+                src="/assets/abcd-nci.jpg"
+                alt="NCI diagram comparing melanoma features with a normal mole using the ABCD rule."
+                width="1050"
+                height="1400"
                 loading="lazy"
               >
               <figcaption>
-                Figure 6. ResNet18 training curves from the saved baseline run.
-                <sup><a href="#ref-report">4</a></sup>
+                Figure 3. ABCD rule for melanoma versus a normal mole.
+                National Cancer Institute Visuals Online; public domain.
+                <a href="https://commons.wikimedia.org/wiki/File:Melanoma_vs_normal_mole_ABCD_rule_NCI_Visuals_Online.jpg">Wikimedia Commons</a>.
               </figcaption>
             </figure>
           </div>
-        </div>
+          <p class="note">
+            The ABCD criteria summarize asymmetry, border irregularity, color variation, and diameter as educational warning signs, not a diagnosis.
+            <sup><a href="#ref-abcd">5</a></sup>
+          </p>
+        </section>
 
-        <div class="links">
-          <a href="https://github.com/raagakarumanchi/aianddeeplearningproject/blob/main/results/splits/evaluation/report.md">Full report</a>
-          <a href="/api/evaluation">Aggregate JSON</a>
-        </div>
-      </section>
-
-      <section id="models" class="panel models" aria-labelledby="models-title">
-        <div class="panel-head">
-          <h2 id="models-title">Models</h2>
-          <p>Same split, seed, and evaluation protocol</p>
-        </div>
-
-        <div class="switcher">
-          <div class="tabs" role="group" aria-label="Choose an architecture">
-            <button type="button" class="model-button" data-model="cnn" aria-pressed="false" aria-controls="model-detail">
-              Custom CNN
-            </button>
-            <button type="button" class="model-button" data-model="resnet18" aria-pressed="true" aria-controls="model-detail">
-              ResNet18
-            </button>
+        <section id="models" class="panel models" aria-labelledby="models-title">
+          <div class="panel-head">
+            <h2 id="models-title">Models</h2>
+            <p>Same split, seed, and evaluation protocol</p>
           </div>
 
-          <article id="model-detail" class="model-detail" aria-live="polite" aria-atomic="true">
-            <span class="pill" id="model-tag">ImageNet pretrained</span>
-            <h3 id="model-name">ResNet18</h3>
-            <p id="model-description">All layers fine-tuned on lesions. Asks whether transferred features beat learning from scratch.</p>
-            <ul class="specs" id="model-specs">
-              <li>224 × 224 RGB</li>
-              <li>AdamW · BCE</li>
-              <li>Selected by val ROC-AUC</li>
-            </ul>
-            <div class="mini-stats" aria-label="Held-out snapshot">
-              <div>
-                <span>ROC-AUC</span>
-                <strong id="model-roc">0.858</strong>
-              </div>
-              <div>
-                <span>Detected</span>
-                <strong id="model-detected">18/116</strong>
-              </div>
-              <div>
-                <span>False +</span>
-                <strong id="model-fp">100</strong>
-              </div>
+          <div class="switcher">
+            <div class="tabs" role="group" aria-label="Choose an architecture">
+              <button type="button" class="model-button" data-model="cnn" aria-pressed="false" aria-controls="model-detail">
+                Custom CNN
+              </button>
+              <button type="button" class="model-button" data-model="resnet18" aria-pressed="true" aria-controls="model-detail">
+                ResNet18
+              </button>
             </div>
-          </article>
-        </div>
-        <p class="note">
-          ResNet18 follows the residual architecture of He et al. (2016) and is initialized from ImageNet-pretrained weights when transfer learning is enabled.
-          <sup><a href="#ref-resnet">7</a></sup>
-        </p>
-      </section>
 
-      <section id="method" class="panel method" aria-labelledby="method-title">
-        <div class="panel-head">
-          <h2 id="method-title">Method</h2>
-          <p>Freeze once. Evaluate once.</p>
-        </div>
-        <ol class="rail">
-          <li tabindex="0">
-            <strong>Split</strong>
-            <span>Seeded patient groups from SIIM–ISIC 2020 <sup><a href="#ref-isic">6</a></sup></span>
-          </li>
-          <li tabindex="0">
-            <strong>Train</strong>
-            <span>CNN from scratch · ResNet18 pretrained <sup><a href="#ref-resnet">7</a></sup></span>
-          </li>
-          <li tabindex="0">
-            <strong>Test</strong>
-            <span>Thresholds from validation F1 only <sup><a href="#ref-report">4</a></sup></span>
-          </li>
-        </ol>
-        <p class="note">
-          One split and one seed do not establish statistical superiority.
-          Scores are uncalibrated; this remains educational research, not clinical validation.
-          <sup><a href="#ref-report">4</a></sup>
-        </p>
-      </section>
+            <article id="model-detail" class="model-detail" aria-live="polite" aria-atomic="true">
+              <span class="pill" id="model-tag">ImageNet pretrained</span>
+              <h3 id="model-name">ResNet18</h3>
+              <p id="model-description">All layers fine-tuned on lesions. Asks whether transferred features beat learning from scratch.</p>
+              <ul class="specs" id="model-specs">
+                <li>224 × 224 RGB</li>
+                <li>AdamW · BCE</li>
+                <li>Selected by val ROC-AUC</li>
+              </ul>
+              <div class="mini-stats" aria-label="Held-out snapshot">
+                <div>
+                  <span>ROC-AUC</span>
+                  <strong id="model-roc">0.858</strong>
+                </div>
+                <div>
+                  <span>Detected</span>
+                  <strong id="model-detected">18/116</strong>
+                </div>
+                <div>
+                  <span>False +</span>
+                  <strong id="model-fp">100</strong>
+                </div>
+              </div>
+            </article>
+          </div>
+          <p class="note">
+            ResNet18 follows the residual architecture of He et al. (2016) and is initialized from ImageNet-pretrained weights when transfer learning is enabled.
+            <sup><a href="#ref-resnet">7</a></sup>
+          </p>
+        </section>
 
-      <section id="references" class="panel references" aria-labelledby="references-title">
-        <div class="panel-head">
-          <h2 id="references-title">References</h2>
-          <p>Sources cited on this page</p>
-        </div>
-        <ol class="cite-list">
-          <li id="ref-cdc-about">
-            Centers for Disease Control and Prevention. Skin Cancer Basics.
-            <a href="https://www.cdc.gov/skin-cancer/about/">https://www.cdc.gov/skin-cancer/about/</a>
-          </li>
-          <li id="ref-aad">
-            American Academy of Dermatology Association. Skin cancer statistics.
-            <a href="https://www.aad.org/media/stats-skin-cancer">https://www.aad.org/media/stats-skin-cancer</a>
-          </li>
-          <li id="ref-seer">
-            National Cancer Institute SEER Program. Melanoma of the Skin — Cancer Stat Facts.
-            <a href="https://seer.cancer.gov/statfacts/html/melan.html">https://seer.cancer.gov/statfacts/html/melan.html</a>
-          </li>
-          <li id="ref-report">
-            Lesion Lab project. Held-out test evaluation report and exports
-            (<code>results/splits/evaluation/</code>).
-            <a href="https://github.com/raagakarumanchi/aianddeeplearningproject/blob/main/results/splits/evaluation/report.md">Evaluation report</a>
-          </li>
-          <li id="ref-abcd">
-            National Cancer Institute. Melanoma vs normal mole ABCD rule (NCI Visuals Online); public domain via Wikimedia Commons.
-            <a href="https://commons.wikimedia.org/wiki/File:Melanoma_vs_normal_mole_ABCD_rule_NCI_Visuals_Online.jpg">File page</a>
-          </li>
-          <li id="ref-isic">
-            SIIM–ISIC Melanoma Classification Challenge (2020). Dataset and competition materials.
-            <a href="https://www.kaggle.com/competitions/siim-isic-melanoma-classification/data">Kaggle data page</a>
-          </li>
-          <li id="ref-resnet">
-            He, K., Zhang, X., Ren, S., &amp; Sun, J. (2016). Deep Residual Learning for Image Recognition.
-            <em>CVPR</em>.
-            <a href="https://doi.org/10.1109/CVPR.2016.90">https://doi.org/10.1109/CVPR.2016.90</a>
-          </li>
-          <li id="ref-nci-photo">
-            National Cancer Institute. Melanoma clinical photograph (AV-8500-3851); public domain via Wikimedia Commons.
-            <a href="https://commons.wikimedia.org/wiki/File:Melanoma.jpg">File page</a>
-          </li>
-        </ol>
-      </section>
+        <section id="method" class="panel method" aria-labelledby="method-title">
+          <div class="panel-head">
+            <h2 id="method-title">Method</h2>
+            <p>Freeze once. Evaluate once.</p>
+          </div>
+          <ol class="rail">
+            <li tabindex="0">
+              <strong>Split</strong>
+              <span>Seeded patient groups from SIIM–ISIC 2020 <sup><a href="#ref-isic">6</a></sup></span>
+            </li>
+            <li tabindex="0">
+              <strong>Train</strong>
+              <span>CNN from scratch · ResNet18 pretrained <sup><a href="#ref-resnet">7</a></sup></span>
+            </li>
+            <li tabindex="0">
+              <strong>Test</strong>
+              <span>Thresholds from validation F1 only <sup><a href="#ref-report">4</a></sup></span>
+            </li>
+          </ol>
+          <p class="note">
+            One split and one seed do not establish statistical superiority.
+            Scores are uncalibrated; this remains educational research, not clinical validation.
+            <sup><a href="#ref-report">4</a></sup>
+          </p>
+        </section>
+
+        <section id="references" class="panel references" aria-labelledby="references-title">
+          <div class="panel-head">
+            <h2 id="references-title">References</h2>
+            <p>Sources cited on this page</p>
+          </div>
+          <ol class="cite-list">
+            <li id="ref-cdc-about">
+              Centers for Disease Control and Prevention. Skin Cancer Basics.
+              <a href="https://www.cdc.gov/skin-cancer/about/">https://www.cdc.gov/skin-cancer/about/</a>
+            </li>
+            <li id="ref-aad">
+              American Academy of Dermatology Association. Skin cancer statistics.
+              <a href="https://www.aad.org/media/stats-skin-cancer">https://www.aad.org/media/stats-skin-cancer</a>
+            </li>
+            <li id="ref-seer">
+              National Cancer Institute SEER Program. Melanoma of the Skin — Cancer Stat Facts.
+              <a href="https://seer.cancer.gov/statfacts/html/melan.html">https://seer.cancer.gov/statfacts/html/melan.html</a>
+            </li>
+            <li id="ref-report">
+              Lesion Lab project. Held-out test evaluation report and exports
+              (<code>results/splits/evaluation/</code>).
+              <a href="https://github.com/raagakarumanchi/aianddeeplearningproject/blob/main/results/splits/evaluation/report.md">Evaluation report</a>
+            </li>
+            <li id="ref-abcd">
+              National Cancer Institute. Melanoma vs normal mole ABCD rule (NCI Visuals Online); public domain via Wikimedia Commons.
+              <a href="https://commons.wikimedia.org/wiki/File:Melanoma_vs_normal_mole_ABCD_rule_NCI_Visuals_Online.jpg">File page</a>
+            </li>
+            <li id="ref-isic">
+              SIIM–ISIC Melanoma Classification Challenge (2020). Dataset and competition materials.
+              <a href="https://www.kaggle.com/competitions/siim-isic-melanoma-classification/data">Kaggle data page</a>
+            </li>
+            <li id="ref-resnet">
+              He, K., Zhang, X., Ren, S., &amp; Sun, J. (2016). Deep Residual Learning for Image Recognition.
+              <em>CVPR</em>.
+              <a href="https://doi.org/10.1109/CVPR.2016.90">https://doi.org/10.1109/CVPR.2016.90</a>
+            </li>
+            <li id="ref-nci-photo">
+              National Cancer Institute. Melanoma clinical photograph (AV-8500-3851); public domain via Wikimedia Commons.
+              <a href="https://commons.wikimedia.org/wiki/File:Melanoma.jpg">File page</a>
+            </li>
+          </ol>
+        </section>
+      </div>
     </main>
 
     <footer class="foot">
