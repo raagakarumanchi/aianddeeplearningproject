@@ -197,15 +197,13 @@ nav a:hover {
 .hero {
   width: min(1180px, calc(100% - 2rem));
   margin: 0 auto;
-  padding: 4.2rem 0 4.8rem;
+  padding: 3.2rem 0 3.8rem;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.9fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
   align-items: center;
-  background:
-    radial-gradient(700px 420px at 80% 20%, rgba(155, 140, 255, 0.14), transparent 55%),
-    var(--void);
   color: #f5f5f7;
+  min-height: min(72vh, 640px);
 }
 
 .hero-copy {
@@ -213,9 +211,10 @@ nav a:hover {
 }
 
 .hero h1 {
-  font-size: clamp(2.8rem, 7vw, 5.2rem);
+  font-size: clamp(2.8rem, 6.4vw, 5rem);
   font-weight: 650;
-  max-width: 11ch;
+  max-width: 12ch;
+  color: #f7f7fa;
 }
 
 .lede {
@@ -240,11 +239,13 @@ nav a:hover {
 
 .viewfinder {
   position: relative;
-  width: min(420px, 78vw);
+  width: min(400px, 100%);
   aspect-ratio: 1;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 30px 80px rgba(0, 0, 0, 0.45);
 }
 
 .viewfinder img {
@@ -870,6 +871,70 @@ figcaption,
   gap: 1rem;
 }
 
+.gallery-grid.trio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gallery-grid figure img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+}
+
+.wide-figure {
+  margin: 0 0 1.3rem;
+}
+
+.wide-figure img {
+  width: 100%;
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 1.2rem 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.metrics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.metrics-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0.85rem 1rem 0.35rem;
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.metrics-table th,
+.metrics-table td {
+  padding: 0.65rem 0.75rem;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.metrics-table th:first-child,
+.metrics-table td:first-child {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  background: var(--panel);
+}
+
+.metrics-table thead th {
+  color: var(--mute);
+  font-weight: 500;
+}
+
 .switcher {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -1025,11 +1090,20 @@ figcaption,
   .switcher,
   .duel,
   .gallery-grid,
+  .gallery-grid.trio,
   .grid-view,
   .info-grid,
   .rail,
   .stat-strip {
     grid-template-columns: 1fr;
+  }
+
+  .hero {
+    min-height: 0;
+  }
+
+  .gallery-grid figure img {
+    height: 200px;
   }
 
   .try-arrow,
