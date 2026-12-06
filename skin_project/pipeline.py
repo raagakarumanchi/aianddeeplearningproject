@@ -198,7 +198,12 @@ def train(args):
     batches = {k: loader(v, args, k == 'train') for k, v in frames.items()}
     model = build_model(args.model, args.model != 'cnn').to(device)
     labels = frames['train'].target
-    weight = (len(labels) - labels.sum()) / labels.sum() if not args.unweighted else 1.
+    weight = float((len(labels) - labels.sum()) / labels.sum()) if not args.unweighted else 1.0
+    positive_weight = getattr(args, 'positive_weight', None)
+    if positive_weight is not None:
+        if args.unweighted or not math.isfinite(positive_weight) or positive_weight <= 0:
+            raise ValueError('Positive weight must be finite, positive, and used without --unweighted')
+        weight = positive_weight
     criterion = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(weight, dtype=torch.float32, device=device))
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     out.mkdir(parents=True)
@@ -245,7 +250,7 @@ def train(args):
     config = vars(args).copy()
     config.update(
         device=str(device), split_sha256=fingerprint, threshold=threshold, seed=SEED,
-        checkpoint_metric=checkpoint_metric, best_epoch=best_epoch,
+        checkpoint_metric=checkpoint_metric, best_epoch=best_epoch, positive_weight_used=weight,
         best_val_auc=max(row['val_auc'] for row in history),
         best_val_average_precision=max(row['val_average_precision'] for row in history),
         checkpoint_val_auc=float(roc_auc_score(y, p)),
@@ -331,7 +336,10 @@ def main():
     training.add_argument('--lr', type=float, default=1e-4); training.add_argument('--size', type=int, default=224)
     training.add_argument('--checkpoint-metric',
                           choices=['val_auc', 'val_average_precision'], default='val_auc')
-    training.add_argument('--unweighted', action='store_true'); training.add_argument('--no-augment', action='store_true')
+    weighting = training.add_mutually_exclusive_group()
+    weighting.add_argument('--unweighted', action='store_true')
+    weighting.add_argument('--positive-weight', type=float)
+    training.add_argument('--no-augment', action='store_true')
     evaluation = sub.add_parser('evaluate'); evaluation.add_argument('--runs', nargs='+', required=True)
     for p in [training, evaluation]:
         p.add_argument('--splits', default='results/splits'); p.add_argument('--images', default='data/jpeg/train')

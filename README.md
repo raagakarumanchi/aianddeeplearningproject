@@ -83,6 +83,20 @@ python -m skin_project.pipeline train --model resnet18 --epochs 10 --patience 5 
 
 The pipeline supports CUDA, Apple MPS, and CPU, reports training progress, and records its device, checkpoint metric, and selected epoch. The default epoch budget is two; pass an explicit budget when running comparisons. Validation ROC-AUC remains the default checkpoint metric.
 
+## Follow-up: reduced melanoma class weight
+
+We retrained pretrained ResNet18 on the same patient-separated splits and 224 × 224 images. We reduced the positive class weight from 55.5 to 7.45 to test whether the model could reduce false positives while preserving melanoma recall. The run stopped after six epochs and selected the epoch-1 checkpoint by validation average precision. Each run used a decision threshold selected on validation data.
+
+| ResNet18 experiment | Test accuracy | Test average precision | Melanoma detected | False positives |
+| --- | ---: | ---: | ---: | ---: |
+| Two-epoch baseline | 97.0% | 0.121 | 18 of 116 | 100 |
+| Longer run, epoch 9 | 94.4% | 0.162 | 50 of 116 | 303 |
+| Reduced weight, epoch 1 | 97.4% | 0.103 | 12 of 116 | 68 |
+
+The reduced-weight model had higher raw accuracy and fewer false positives, but detected fewer melanoma cases. The previous epoch-9 run had the best held-out average precision of the evaluated models and remains our recommended checkpoint for the demo.
+
+See the [full test comparison](results/splits/reweighting-evaluation/comparison.csv), [ROC and precision–recall curves](results/splits/reweighting-evaluation/curves.png), [run settings](results/splits/reweighting-evaluation/config.json), and [epoch history](results/splits/reweighting-evaluation/history.json).
+
 ## Planned dataset extensions
 
 The branch notes propose adding HAM10000 as additional training data and using PAD-UFES-20 for an external test. These are plans; the current pipeline does not load either dataset.
