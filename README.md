@@ -97,6 +97,26 @@ The reduced-weight model had higher raw accuracy and fewer false positives, but 
 
 See the [full test comparison](results/splits/reweighting-evaluation/comparison.csv), [ROC and precision–recall curves](results/splits/reweighting-evaluation/curves.png), [run settings](results/splits/reweighting-evaluation/config.json), and [epoch history](results/splits/reweighting-evaluation/history.json).
 
+## External evaluation on ISIC 2019
+
+We evaluated six checkpoints trained on SIIM–ISIC 2020 using the official ISIC 2019 test images. All 8,238 images were scored with their original 2020 validation cutoffs. The main binary comparison uses 6,191 images with named diagnoses: 1,327 melanoma cases and 4,864 non-melanoma cases. The 2,047 `UNK` outlier images are summarized separately in the per-diagnosis results.
+
+The overlap check found no shared image IDs or exact matches after resizing against the 2020 dataset. Patient-level overlap and alternate views of the same lesion could not be ruled out. This is an unweighted binary evaluation.
+
+| Model | ROC-AUC | Average precision | Melanomas detected (of 1,327) | False positives (of 4,864) |
+| --- | ---: | ---: | ---: | ---: |
+| Original CNN, 2 epochs | 0.657 | 0.317 | 1,296 | 4,152 |
+| Retrained CNN, epoch 8 | 0.591 | 0.253 | 837 | 2,534 |
+| Original ResNet18, 2 epochs | **0.760** | **0.489** | 480 | 391 |
+| ResNet18, epoch 9 | 0.705 | 0.396 | 813 | 1,702 |
+| ResNet18, reduced class weight | 0.709 | 0.365 | 149 | 183 |
+| EfficientNet-B0, epoch 7 | 0.725 | 0.409 | 859 | 1,485 |
+
+The original two-epoch ResNet18 had the highest ROC-AUC and average precision on this external set. At their saved cutoffs, EfficientNet-B0 detected 46 more melanomas and produced 217 fewer false positives than epoch-9 ResNet18. The scored 2019 subset had 21.4% melanoma prevalence, compared with 1.75% in the 2020 held-out split. That difference matters when comparing average precision across years.
+
+See the [full report](results/splits/isic-2019-external-evaluation/report.md), [comparison CSV](results/splits/isic-2019-external-evaluation/comparison.csv), and [per-diagnosis results](results/splits/isic-2019-external-evaluation/by-diagnosis.csv).
+
+[ISIC 2019 challenge and diagnosis categories](https://challenge.isic-archive.com/landing/2019/) · [Dataset and attribution](https://challenge.isic-archive.com/data/#2019)
 ## Planned dataset extensions
 
 The branch notes propose adding HAM10000 as additional training data and using PAD-UFES-20 for an external test. These are plans; the current pipeline does not load either dataset.
