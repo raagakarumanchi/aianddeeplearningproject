@@ -20,7 +20,7 @@ The per-photo scores are sigmoid outputs. A flagged result means the score met t
 | About-Cancer_5-Melanoma-that-has-developed-from-a-long-standing-mole-that-is-starting-to-spread-200W.webp | melanoma | 0.687365 (flagged) | 0.757807 (below cutoff) | 0.428566 (below cutoff) |  |
 | About-Cancer_6-Melanoma-from-a-new-odd-looking-growing-lesion-on-the-skin.webp | melanoma | 0.510014 (flagged) | 0.887775 (flagged) | 0.491492 (below cutoff) |  |
 | About-cancer_4-Melanoma-from-a-mole-with-changing-shape-and-colour-200W.webp | melanoma | 0.631438 (flagged) | 0.843456 (below cutoff) | 0.385293 (below cutoff) |  |
-| Screenshot 2026-12-05 at 21.53.01.png | melanoma | 0.420193 (flagged) | 0.937548 (flagged) | 0.442926 (below cutoff) | Screenshot |
+| Screenshot 2026-12-05 at 21.53.01.png | melanoma | 0.420193 (flagged) | 0.937548 (flagged) | 0.442926 (below cutoff) |  |
 | acral-lentiginous-melanoma-3.jpg | melanoma | 0.723391 (flagged) | 0.888585 (flagged) | 0.454807 (below cutoff) |  |
 | aem-thumbnail-1280-1280-1.jpg | melanoma | 0.671667 (flagged) | 0.752514 (below cutoff) | 0.300554 (below cutoff) |  |
 | aem-thumbnail-1280-1280-2.jpg | melanoma | 0.653803 (flagged) | 0.893975 (flagged) | 0.420311 (below cutoff) |  |
@@ -47,5 +47,5 @@ The per-photo scores are sigmoid outputs. A flagged result means the score met t
 | superficial-spreading-melanoma-0019.jpg | melanoma | 0.628813 (flagged) | 0.995041 (flagged) | 0.515477 (flagged) |  |
 | umj0083-0103-f1.jpg | melanoma | 0.468275 (flagged) | 0.977202 (flagged) | 0.443687 (below cutoff) |  |
 | About-Cancer_2-Suspicious-irritated-mole-found-not-to-be-melanoma-200W.webp | not melanoma | 0.431787 (flagged) | 0.546798 (below cutoff) | 0.372642 (below cutoff) |  |
-| Screenshot 2026-12-05 at 21.52.54.png | not melanoma | 0.340411 (below cutoff) | 0.728948 (below cutoff) | 0.362711 (below cutoff) | Screenshot |
+| Screenshot 2026-12-05 at 21.52.54.png | not melanoma | 0.340411 (below cutoff) | 0.728948 (below cutoff) | 0.362711 (below cutoff) |  |
 | amelanotic-melanoma-2m.jpg | not melanoma | 0.572755 (flagged) | 0.744921 (below cutoff) | 0.337207 (below cutoff) | Filename conflicts with the folder label |
