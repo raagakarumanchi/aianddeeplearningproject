@@ -117,6 +117,15 @@ The original two-epoch ResNet18 had the highest ROC-AUC and average precision on
 See the [full report](results/splits/isic-2019-external-evaluation/report.md), [comparison CSV](results/splits/isic-2019-external-evaluation/comparison.csv), and [per-diagnosis results](results/splits/isic-2019-external-evaluation/by-diagnosis.csv).
 
 [ISIC 2019 challenge and diagnosis categories](https://challenge.isic-archive.com/landing/2019/) · [Dataset and attribution](https://challenge.isic-archive.com/data/#2019)
+
+## Conclusion
+
+On the patient-separated SIIM–ISIC 2020 test split, epoch-9 ResNet18 had the highest average precision (0.162). At their validation-selected cutoffs, EfficientNet-B0 detected 53 of 116 melanomas with 259 false positives, compared with 50 of 116 and 303 false positives for epoch-9 ResNet18. Extending the custom CNN from two to ten training epochs only slightly improved its held-out average precision, from 0.036 to 0.037.
+
+The model ranking changed on the external ISIC 2019 dataset. The original two-epoch ResNet18 achieved the highest ROC-AUC (0.760) and average precision (0.489). At their original 2020 cutoffs, EfficientNet-B0 detected 859 of 1,327 melanomas and raised 1,485 false positives, while the two-epoch ResNet18 detected 480 and raised 391 false positives. This shows why we report both ranking metrics and the number of missed melanomas and false alarms at a specific cutoff.
+
+Melanoma prevalence differed substantially between the scored 2019 subset (21.4%) and the 2020 test split (1.75%), which affects average precision. A next step is to compare the checkpoints under the same false-positive budget on a separate validation set that resembles the intended inputs, then evaluate the selected model and cutoff on fresh held-out images.
+
 ## Planned dataset extensions
 
 The branch notes propose adding HAM10000 as additional training data and using PAD-UFES-20 for an external test. These are plans; the current pipeline does not load either dataset.
