@@ -1,5 +1,5 @@
 """Serve the Lesion Lab website and course-demo API proxies."""
-
+from __future__ import annotations
 import os
 from pathlib import Path
 from urllib.error import URLError
