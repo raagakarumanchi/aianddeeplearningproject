@@ -142,11 +142,16 @@ def build_model(name, pretrained=False):
             nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
             nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.AdaptiveAvgPool2d(1),
             nn.Flatten(), nn.Dropout(.3), nn.Linear(64, 1))
-    if name != 'resnet18':
-        raise ValueError(f'Unknown model: {name}')
-    model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT if pretrained else None)
-    model.fc = nn.Linear(model.fc.in_features, 1)
-    return model
+    if name == 'resnet18':
+        model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT if pretrained else None)
+        model.fc = nn.Linear(model.fc.in_features, 1)
+        return model
+    if name == 'efficientnet-b0':
+        weights = models.EfficientNet_B0_Weights.DEFAULT if pretrained else None
+        model = models.efficientnet_b0(weights=weights)
+        model.classifier[1] = nn.Linear(model.classifier[1].in_features, 1)
+        return model
+    raise ValueError(f'Unknown model: {name}')
 
 def loader(frame, args, train=False):
     return DataLoader(Lesions(frame, args.images, args.size, train and not args.no_augment,
@@ -331,7 +336,7 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     prep = sub.add_parser('prepare'); prep.add_argument('--csv', default='data/train.csv'); prep.add_argument('--out', default='results/splits')
     training = sub.add_parser('train')
-    training.add_argument('--model', choices=['cnn', 'resnet18'], required=True)
+    training.add_argument('--model', choices=['cnn', 'resnet18', 'efficientnet-b0'], required=True)
     training.add_argument('--epochs', type=int, default=2); training.add_argument('--patience', type=int, default=5)
     training.add_argument('--lr', type=float, default=1e-4); training.add_argument('--size', type=int, default=224)
     training.add_argument('--checkpoint-metric',
