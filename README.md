@@ -97,6 +97,38 @@ The reduced-weight model had higher raw accuracy and fewer false positives, but 
 
 See the [full test comparison](results/splits/reweighting-evaluation/comparison.csv), [ROC and precision–recall curves](results/splits/reweighting-evaluation/curves.png), [run settings](results/splits/reweighting-evaluation/config.json), and [epoch history](results/splits/reweighting-evaluation/history.json).
 
+## EfficientNet-B0 follow-up
+
+We tested whether changing the model architecture would improve melanoma detection. We fine-tuned an ImageNet-pretrained EfficientNet-B0 for 10 epochs using the same patient-separated SIIM–ISIC splits, 224 × 224 inputs, and melanoma class weight as the longer ResNet18 run. Epoch 7 was selected by validation average precision.
+
+### Held-out results
+
+Both checkpoints were evaluated on the same 6,623 test images, including 116 melanomas. Each model used its own cutoff selected on validation data.
+
+| Model | Melanomas detected | False positives | Average precision | ROC-AUC |
+| --- | ---: | ---: | ---: | ---: |
+| ResNet18, epoch 9 | 50/116 | 303 | **0.162** | 0.872 |
+| EfficientNet-B0, epoch 7 | **53/116** | **259** | 0.138 | 0.871 |
+
+At its saved cutoff, EfficientNet-B0 detected three more melanomas and raised 44 fewer false alarms. ResNet18 had higher average precision across cutoffs. These results come from one patient split and one training seed.
+
+### Reproduce the training run
+
+From the repository root, with the SIIM–ISIC JPEGs in `data/jpeg/train/`, run:
+
+```bash
+python -m skin_project.pipeline train \
+  --model efficientnet-b0 \
+  --epochs 10 \
+  --patience 5 \
+  --size 224 \
+  --batch-size 32 \
+  --lr 0.0001 \
+  --checkpoint-metric val_average_precision \
+  --out results/rerun-efficientnet-b0
+```
+
+See the [run configuration](results/splits/efficientnet-b0/config.json), [training history](results/splits/efficientnet-b0/history.json), and [held-out evaluation report](results/splits/efficientnet-b0/evaluation/report.md). The trained weights are stored locally.
 ## Custom CNN follow-up: 10 epochs
 
 We retrained the custom CNN for 10 epochs to test whether a longer training budget would improve the original two-epoch baseline. We kept the architecture, patient-separated SIIM–ISIC splits, 224 × 224 inputs, and melanoma class weight. Epoch 8 had the highest validation average precision (0.049) and was selected for evaluation.
