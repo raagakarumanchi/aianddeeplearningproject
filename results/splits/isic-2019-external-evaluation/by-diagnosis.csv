@@ -1,0 +1,55 @@
+model,diagnosis,images,flagged
+"CNN, 2 epochs",MEL,1327,1296
+"CNN, 2 epochs",NV,2495,2071
+"CNN, 2 epochs",BCC,975,893
+"CNN, 2 epochs",AK,374,318
+"CNN, 2 epochs",BKL,660,581
+"CNN, 2 epochs",DF,91,70
+"CNN, 2 epochs",VASC,104,77
+"CNN, 2 epochs",SCC,165,142
+"CNN, 2 epochs",UNK,2047,1966
+"CNN, 10 epochs (epoch 8)",MEL,1327,837
+"CNN, 10 epochs (epoch 8)",NV,2495,1160
+"CNN, 10 epochs (epoch 8)",BCC,975,629
+"CNN, 10 epochs (epoch 8)",AK,374,192
+"CNN, 10 epochs (epoch 8)",BKL,660,392
+"CNN, 10 epochs (epoch 8)",DF,91,37
+"CNN, 10 epochs (epoch 8)",VASC,104,48
+"CNN, 10 epochs (epoch 8)",SCC,165,76
+"CNN, 10 epochs (epoch 8)",UNK,2047,1520
+"ResNet18, 2 epochs",MEL,1327,480
+"ResNet18, 2 epochs",NV,2495,160
+"ResNet18, 2 epochs",BCC,975,62
+"ResNet18, 2 epochs",AK,374,27
+"ResNet18, 2 epochs",BKL,660,100
+"ResNet18, 2 epochs",DF,91,1
+"ResNet18, 2 epochs",VASC,104,28
+"ResNet18, 2 epochs",SCC,165,13
+"ResNet18, 2 epochs",UNK,2047,136
+"ResNet18, epoch 9",MEL,1327,813
+"ResNet18, epoch 9",NV,2495,856
+"ResNet18, epoch 9",BCC,975,355
+"ResNet18, epoch 9",AK,374,86
+"ResNet18, epoch 9",BKL,660,273
+"ResNet18, epoch 9",DF,91,30
+"ResNet18, epoch 9",VASC,104,41
+"ResNet18, epoch 9",SCC,165,61
+"ResNet18, epoch 9",UNK,2047,427
+"ResNet18, reduced class weight",MEL,1327,149
+"ResNet18, reduced class weight",NV,2495,121
+"ResNet18, reduced class weight",BCC,975,15
+"ResNet18, reduced class weight",AK,374,3
+"ResNet18, reduced class weight",BKL,660,31
+"ResNet18, reduced class weight",DF,91,3
+"ResNet18, reduced class weight",VASC,104,4
+"ResNet18, reduced class weight",SCC,165,6
+"ResNet18, reduced class weight",UNK,2047,18
+"EfficientNet-B0, epoch 7",MEL,1327,859
+"EfficientNet-B0, epoch 7",NV,2495,520
+"EfficientNet-B0, epoch 7",BCC,975,422
+"EfficientNet-B0, epoch 7",AK,374,134
+"EfficientNet-B0, epoch 7",BKL,660,263
+"EfficientNet-B0, epoch 7",DF,91,34
+"EfficientNet-B0, epoch 7",VASC,104,20
+"EfficientNet-B0, epoch 7",SCC,165,92
+"EfficientNet-B0, epoch 7",UNK,2047,550
