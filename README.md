@@ -97,6 +97,28 @@ The reduced-weight model had higher raw accuracy and fewer false positives, but 
 
 See the [full test comparison](results/splits/reweighting-evaluation/comparison.csv), [ROC and precision–recall curves](results/splits/reweighting-evaluation/curves.png), [run settings](results/splits/reweighting-evaluation/config.json), and [epoch history](results/splits/reweighting-evaluation/history.json).
 
+## Custom CNN follow-up: 10 epochs
+
+We retrained the custom CNN for 10 epochs to test whether a longer training budget would improve the original two-epoch baseline. We kept the architecture, patient-separated SIIM–ISIC splits, 224 × 224 inputs, and melanoma class weight. Epoch 8 had the highest validation average precision (0.049) and was selected for evaluation.
+
+### Held-out comparison
+
+All six checkpoints were evaluated on the same 6,623 test images, including 116 melanomas. Each row uses the checkpoint’s own validation-selected cutoff.
+
+| Model | Melanomas detected | False positives | Average precision | ROC-AUC |
+| --- | ---: | ---: | ---: | ---: |
+| Original CNN, 2 epochs | 84/116 | 2,585 | 0.036 | 0.724 |
+| Retrained CNN, epoch 8 | 41/116 | 889 | 0.037 | 0.740 |
+| Original ResNet18, 2 epochs | 18/116 | 100 | 0.121 | 0.858 |
+| ResNet18, epoch 9 | 50/116 | 303 | **0.162** | **0.872** |
+| ResNet18, reduced class weight | 12/116 | 68 | 0.103 | 0.839 |
+| EfficientNet-B0, epoch 7 | 53/116 | 259 | 0.138 | 0.871 |
+
+The retrained CNN slightly improved average precision over the original CNN. At its saved cutoff, it raised fewer false positives and detected fewer melanomas. In a separate comparison using the same 5% validation false-positive budget, the retrained CNN detected 19 of 116 held-out melanomas with 408 false positives. The original CNN detected 13 of 116 with 350 false positives.
+
+At their saved cutoffs, EfficientNet-B0 detected more melanomas and raised fewer false positives than the retrained CNN. Epoch-9 ResNet18 had the highest held-out average precision. These results reflect one patient split and one training seed.
+
+See the [run configuration](results/splits/cnn-10epochs/config.json), [training history](results/splits/cnn-10epochs/history.json), [training plot](results/splits/cnn-10epochs/evaluation/cnn-10epochs_training.png), [comparison table](results/splits/cnn-10epochs/evaluation/comparison.csv), [ROC and precision–recall curves](results/splits/cnn-10epochs/evaluation/curves.png), and [full evaluation report](results/splits/cnn-10epochs/evaluation/report.md).
 ## External evaluation on ISIC 2019
 
 We evaluated six checkpoints trained on SIIM–ISIC 2020 using the official ISIC 2019 test images. All 8,238 images were scored with their original 2020 validation cutoffs. The main binary comparison uses 6,191 images with named diagnoses: 1,327 melanoma cases and 4,864 non-melanoma cases. The 2,047 `UNK` outlier images are summarized separately in the per-diagnosis results.
