@@ -5,8 +5,8 @@
     "average_precision": 0.03607419920751656
   },
   "resnet18": {
-    "threshold": 0.9687943458557129,
-    "roc_auc": 0.8583925533775298,
-    "average_precision": 0.12116951458222426
-  }
+  "threshold": 0.8614460229873657,
+  "roc_auc": 0.8716673820765966,
+  "average_precision": 0.16218438046571546
+}
 }
