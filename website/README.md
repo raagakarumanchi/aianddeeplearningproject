@@ -43,7 +43,7 @@ python3 scripts/check_website.py
 node --check website/models.js
 ```
 
-## Local demo checkpoint
+## Local demo
 
 The presentation demo uses the epoch-9 ResNet18 checkpoint with a
 validation-selected cutoff of 0.861446. To reproduce the demo, package
@@ -51,5 +51,32 @@ the epoch-9 `model.pt` into `services/inference/weights/resnet18/`
 and use its matching cutoff and held-out metrics in
 `services/inference/thresholds.json`.
 
-The published website’s baseline comparison still describes the original
-two-epoch runs.
+The published website’s baseline comparison describes the original two-epoch
+runs. The upload result shows an uncalibrated model score.
+
+Install the service dependencies in an active virtual environment. Run the
+following commands from the repository root.
+
+```sh
+python -m pip install uvicorn -r website/requirements.txt -r services/inference/requirements.txt
+```
+
+Start the services in separate terminals with the same virtual environment
+active.
+
+```sh
+python -m uvicorn services.inference.main:app --port 8011
+```
+
+```sh
+python -m uvicorn services.evaluation.main:app --port 8012
+```
+
+```sh
+INFERENCE_URL=http://127.0.0.1:8011 EVALUATION_URL=http://127.0.0.1:8012 \
+  python -m uvicorn website.main:app --port 8010
+```
+
+Open [http://127.0.0.1:8010](http://127.0.0.1:8010). Check
+[`/health`](http://127.0.0.1:8011/health) on the inference service to confirm it
+sees the checkpoint.

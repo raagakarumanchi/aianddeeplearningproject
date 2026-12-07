@@ -6,7 +6,7 @@
 
 Open-source deep learning project for melanoma classification on dermoscopic images, built for STAT UN3108 (Applied Deep Learning and AI) at Columbia University.
 
-[Live Demo](https://your-deployment-url.vercel.app) · [Demo Video](#) · [Results](#key-results) · [Getting Started](#getting-started) · [Team](#team--responsibilities) · [License](#license)
+[Results](#key-results) · [Prediction Audit](#prediction-audit) · [Getting Started](#getting-started) · [Team](#team--responsibilities) · [License](#license)
 
 </div>
 
@@ -59,6 +59,18 @@ All six checkpoints were evaluated on the same held-out **SIIM-ISIC 2020** test 
 </div>
 
 Full evaluation reports, CSVs, and training plots are saved under [`results/splits/`](results/splits/).
+
+---
+
+## Prediction Audit
+
+On 6,623 held-out images from 412 patients, the two-epoch ResNet18 improved ROC-AUC by **0.135** over the two-epoch CNN (paired 95% patient-bootstrap interval **0.093 to 0.179**). The raw scores from both checkpoints had a higher Brier score than a constant reference set to the observed melanoma prevalence. Better ranking and reliable probability estimates are distinct goals.
+
+The [audit report](results/splits/prediction-audit/report.md) explains the calibration findings, subgroup denominators, and limits of the ISIC 2019 comparison. The analysis uses the repository’s per-image prediction exports and keeps the original checkpoints and thresholds fixed.
+
+```sh
+python scripts/audit_predictions.py
+```
 
 ---
 
@@ -131,10 +143,10 @@ vercel dev --local
 python3 -m http.server 8000 --directory website
 ```
 
-Open [http://localhost:8000](http://localhost:8000) (or the Vercel dev URL) in your browser. To enable live uploads locally, place the epoch-9 ResNet18 `model.pt` weights in `services/inference/weights/resnet18/` (see [website/README.md](website/README.md)).
+Open [http://localhost:8000](http://localhost:8000) (or the Vercel dev URL) in your browser. The [website setup guide](website/README.md#local-demo) includes the commands to connect local inference and evaluation services.
 
 <details>
-<summary>Reproduce model training and evaluation</summary>
+<summary>Rerun model training and evaluation</summary>
 
 Download the **SIIM-ISIC 2020 training JPEGs** from the [ISIC Challenge data page](https://challenge.isic-archive.com/data/#2020) into `data/jpeg/train/<image_name>.jpg`, then run:
 
@@ -142,7 +154,10 @@ Download the **SIIM-ISIC 2020 training JPEGs** from the [ISIC Challenge data pag
 export PYTORCH_ENABLE_MPS_FALLBACK=1
 python -m skin_project.pipeline train --model resnet18 --epochs 10 --patience 5 \
   --checkpoint-metric val_average_precision --out results/rerun-resnet18-long
-python -m skin_project.pipeline evaluate --runs results/rerun-resnet18-long --out results/rerun-evaluation
+python -m skin_project.pipeline train --model cnn --epochs 10 --patience 5 \
+  --checkpoint-metric val_average_precision --out results/rerun-cnn
+python -m skin_project.pipeline evaluate \
+  --runs results/rerun-cnn results/rerun-resnet18-long --out results/rerun-evaluation
 ```
 
 Pass `--images <cache-dir> --image-extension png` if using pre-resized 224x224 PNG caches.
