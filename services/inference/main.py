@@ -62,11 +62,12 @@ def preprocess(image: Image.Image):
 
 @lru_cache(maxsize=2)
 def load_model(name: str):
-    import torch
-
     weights = ROOT / "weights" / name / "model.pt"
     if not weights.is_file():
         raise FileNotFoundError(str(weights))
+
+    import torch
+
     model = build_model(name)
     state = torch.load(weights, map_location="cpu", weights_only=True)
     model.load_state_dict(state)
@@ -93,7 +94,7 @@ async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
     if name not in ALLOWED:
         raise HTTPException(status_code=400, detail="model must be cnn or resnet18")
 
-    payload = await image.read()
+    payload = await image.read(MAX_BYTES + 1)
     if not payload:
         raise HTTPException(status_code=400, detail="Empty image upload")
     if len(payload) > MAX_BYTES:
