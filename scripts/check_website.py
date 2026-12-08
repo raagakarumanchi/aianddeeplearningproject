@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Check the static site's local references and integration contracts."""
+import csv
+from html import escape
 import json
 from html.parser import HTMLParser
 from pathlib import Path
@@ -34,6 +36,35 @@ class Page(HTMLParser):
             if attr in attrs:
                 self.refs.append(attrs[attr])
 
+def cohort_rows():
+    splits = ROOT / "results/splits"
+    with (splits / "cnn-10epochs/evaluation/comparison.csv").open(newline="") as source:
+        internal = {row["run"]: row for row in csv.DictReader(source)}
+    with (splits / "isic-2019-external-evaluation/comparison.csv").open(newline="") as source:
+        external = list(csv.DictReader(source))
+    assert len(external) == len(internal)
+    assert {row["run"] for row in external} == internal.keys()
+    rows = []
+    for outside in external:
+        inside = internal[outside["run"]]
+        assert float(inside["threshold"]) == float(outside["threshold"])
+        cells = []
+        for row in (inside, outside):
+            detected, missed = int(row["tp"]), int(row["fn"])
+            flagged, unflagged = int(row["fp"]), int(row["tn"])
+            cells.extend([
+                f'{float(row["roc_auc"]):.3f}',
+                f'{detected:,} / {detected + missed:,}',
+                f'{flagged:,} / {flagged + unflagged:,}',
+            ])
+        rows.append(
+            f'<tr><th scope="row">{escape(outside["model"])}</th>'
+            + "".join(f"<td>{cell}</td>" for cell in cells)
+            + "</tr>"
+        )
+    return rows
+
+
 def main():
     saved = json.loads((ROOT / "results/splits/evaluation/comparison.json").read_text())
     for path in SITE.glob("*.html"):
@@ -60,6 +91,10 @@ def main():
             assert {"main", "try", "why", "gallery", "dataset", "method", "models", "results", "references", "model-name", "model-tag", "model-description", "model-detail"} <= page.ids
             text = path.read_text()
             assert 'data-results="baseline"' in text
+            cohort_body = text.split("<!-- cohort rows -->", 1)[1].split("<!-- end cohort rows -->", 1)[0]
+            assert [line.strip() for line in cohort_body.strip().splitlines()] == cohort_rows(), (
+                "Website cohort comparison differs from saved evaluation CSVs"
+            )
             assert "STAT UN3108" in text
             assert "not a diagnostic" in text.lower() or "Not a diagnostic" in text
             assert 'id="references"' in text
