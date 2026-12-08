@@ -607,6 +607,95 @@
           </div>
         </section>
 
+        <section id="ensemble-calibration" class="panel" aria-labelledby="ensemble-calibration-title">
+          <div class="panel-head">
+            <h2 id="ensemble-calibration-title">3-seed ensemble, calibration &amp; deferral</h2>
+            <p>Frozen SIIM–ISIC 2020 test set · 6,623 images, 116 melanomas, 412 patients · trained on Apple M4</p>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Model / policy</th>
+                  <th scope="col">ROC-AUC</th>
+                  <th scope="col">Avg Precision</th>
+                  <th scope="col">Test FP (at 80% val sens.)</th>
+                  <th scope="col">Missed melanomas</th>
+                  <th scope="col">Test sensitivity</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">ResNet18 2-ep · seed 42</th>
+                  <td>0.859</td>
+                  <td>0.141</td>
+                  <td>1,792</td>
+                  <td>18 / 116</td>
+                  <td>84.5%</td>
+                </tr>
+                <tr>
+                  <th scope="row">ResNet18 2-ep · seed 43</th>
+                  <td>0.858</td>
+                  <td>0.119</td>
+                  <td>1,902</td>
+                  <td>18 / 116</td>
+                  <td>84.5%</td>
+                </tr>
+                <tr>
+                  <th scope="row">ResNet18 2-ep · seed 44</th>
+                  <td>0.865</td>
+                  <td>0.129</td>
+                  <td>1,685</td>
+                  <td>23 / 116</td>
+                  <td>80.2%</td>
+                </tr>
+                <tr>
+                  <th scope="row">Equal-weight 3-seed ensemble</th>
+                  <td>0.874</td>
+                  <td>0.142</td>
+                  <td>1,577</td>
+                  <td>20 / 116</td>
+                  <td>82.8%</td>
+                </tr>
+                <tr>
+                  <th scope="row">Weighted 3-seed ensemble (0.25 / 0.375 / 0.375)</th>
+                  <td><strong>0.874</strong></td>
+                  <td><strong>0.142</strong></td>
+                  <td><strong>1,560</strong></td>
+                  <td><strong>19 / 116</strong></td>
+                  <td><strong>83.6%</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="info-grid">
+            <article>
+              <h3>Fewer false positives</h3>
+              <p>
+                Averaging three training seeds improved held-out ROC-AUC from 0.861 ± 0.004 to 0.874 and cut false positives at the matched 80% validation-sensitivity floor by 125–342 cases relative to individual seeds.
+              </p>
+            </article>
+            <article>
+              <h3>Calibration transfer</h3>
+              <p>
+                Fitting Platt scaling or a 1-parameter logit prior shift strictly on validation reduced held-out ECE from 0.3136 to 0.0013 and Brier score from 0.1933 to 0.0161 (+6.4% Brier Skill Score) without changing ROC-AUC.
+              </p>
+            </article>
+            <article>
+              <h3>Uncertainty deferral</h3>
+              <p>
+                Epistemic seed disagreement correlated with predictive entropy (Spearman ρ = 0.742), yet deferring the top 20% most uncertain images by seed disagreement cut retained false positives from 1,560 to 1,352 (−208 FP) and raised retained ROC-AUC to 0.884.
+              </p>
+            </article>
+          </div>
+          <figure class="wide-figure">
+            <img src="/assets/calibration-deferral.png" alt="Held-out reliability curves before and after validation-only post-hoc calibration alongside selective deferral false-positive reduction." loading="lazy">
+            <figcaption>
+              Left: held-out reliability of raw vs. validation-fitted logit prior shift, Platt scaling, and isotonic regression. Right: retained false positives as uncertain lesions are deferred for specialist review.
+            </figcaption>
+          </figure>
+        </section>
+
         <section id="references" class="panel references" aria-labelledby="references-title">
           <div class="panel-head">
             <h2 id="references-title">References</h2>

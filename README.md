@@ -72,6 +72,28 @@ The [audit report](results/splits/prediction-audit/report.md) explains the calib
 python scripts/audit_predictions.py
 ```
 
+### 3-Seed ResNet18 Ensemble, Calibration Transfer & Uncertainty Deferral
+
+Using the same frozen patient-disjoint SIIM–ISIC 2020 splits (`results/splits/`), we trained three independent seeds (`42, 43, 44`) of the 2-epoch ResNet18 recipe on Apple M4 MPS and evaluated equal-weight and validation-weighted ensembles at a matched 80% validation-sensitivity floor ([full report](results/splits/seed-ensemble-m4/report.md)):
+
+| Run / Ensemble | ROC-AUC | Avg Precision | Test FP (at 80% val sens.) | Missed Melanomas | Test Sensitivity |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| ResNet18 2-ep (seed 42) | 0.8586 | 0.1411 | 1,792 | 18 / 116 | 84.5% |
+| ResNet18 2-ep (seed 43) | 0.8582 | 0.1195 | 1,902 | 18 / 116 | 84.5% |
+| ResNet18 2-ep (seed 44) | 0.8647 | 0.1293 | 1,685 | 23 / 116 | 80.2% |
+| **Equal-weight 3-seed ensemble** | 0.8738 | 0.1416 | 1,577 | 20 / 116 | 82.8% |
+| **Weighted 3-seed ensemble** *(0.25 / 0.375 / 0.375)* | **0.8739** | **0.1420** | **1,560** | **19 / 116** | **83.6%** |
+
+- **Ensemble gain & false-positive reduction:** Both ensembles beat every individual seed on ROC-AUC (`0.8738–0.8739` vs. `0.8605 ± 0.0037`) and cut held-out false positives by **125–342 cases** at the 80% validation-sensitivity floor.
+- **Validation-only calibration transfer ([report](results/splits/seed-ensemble-m4/calibration-weighted/report.md)):** Fitting a 1-parameter logit prior shift or 2-parameter Platt scaler strictly on `val.csv` reduced held-out ECE from **0.3136 → 0.0013**, Brier score from **0.1933 → 0.0161** (**+6.4% Brier Skill Score** over constant prevalence), and log-loss from **0.5345 → 0.0696** while preserving ROC-AUC (`0.8739`) and Average Precision (`0.1420`).
+- **Epistemic uncertainty & selective deferral:** Seed disagreement correlated with predictive entropy (Spearman ρ = `0.742`), yet deferring the top 20% most uncertain lesions by seed disagreement reduced retained false positives from **1,560 → 1,352 (−208 FP)** and raised retained ROC-AUC to **0.8841**.
+
+```sh
+python scripts/calibrate_predictions.py --splits results/splits \
+  --runs <seed-42> <seed-43> <seed-44> --evaluation <eval-dir> \
+  --target-run weighted-seed-ensemble --out <cal-dir>
+```
+
 ---
 
 ## Architecture & Repository Structure

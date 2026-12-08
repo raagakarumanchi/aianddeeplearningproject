@@ -1,0 +1,696 @@
+{
+  "target_run": "seed-ensemble",
+  "runs": [
+    "resnet18-short-seed-42",
+    "resnet18-short-seed-43",
+    "resnet18-short-seed-44"
+  ],
+  "cutoff": 0.8304945826530457,
+  "calibrator_parameters": {
+    "logit_prior_shift": {
+      "intercept": -4.191248201808251
+    },
+    "platt": {
+      "slope": 1.0939524541383765,
+      "intercept": -4.296496466563605
+    },
+    "isotonic": {
+      "thresholds": 22
+    }
+  },
+  "validation_metrics": {
+    "raw": {
+      "roc_auc": 0.8683077964237753,
+      "average_precision": 0.11620832049849415,
+      "brier_score": 0.1940291561455124,
+      "brier_skill_score": -10.300631343942758,
+      "log_loss": 0.5373541676697059,
+      "ece": 0.31787727010727207,
+      "aece": 0.3178772701072721,
+      "mean_score": 0.33535241322266834,
+      "prevalence": 0.017475143115396205,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 1210,
+          "mean_score": 0.020087853532208565,
+          "melanoma_fraction": 0.0
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 266,
+          "mean_score": 0.14724241829761028,
+          "melanoma_fraction": 0.0
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 195,
+          "mean_score": 0.2492989358535976,
+          "melanoma_fraction": 0.005128205128205128
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "images": 212,
+          "mean_score": 0.3500711806901911,
+          "melanoma_fraction": 0.0047169811320754715
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "images": 265,
+          "mean_score": 0.448855447211543,
+          "melanoma_fraction": 0.007547169811320755
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "images": 304,
+          "mean_score": 0.5529656919340292,
+          "melanoma_fraction": 0.023026315789473683
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "images": 349,
+          "mean_score": 0.6479621403766112,
+          "melanoma_fraction": 0.02865329512893983
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "images": 292,
+          "mean_score": 0.7482934318925147,
+          "melanoma_fraction": 0.0410958904109589
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "images": 177,
+          "mean_score": 0.8434689689266254,
+          "melanoma_fraction": 0.0903954802259887
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "images": 49,
+          "mean_score": 0.9336887792665132,
+          "melanoma_fraction": 0.1836734693877551
+        }
+      ]
+    },
+    "logit_prior_shift": {
+      "roc_auc": 0.8683077964237753,
+      "average_precision": 0.11620832049849415,
+      "brier_score": 0.016241977138312106,
+      "brier_skill_score": 0.05403600374800366,
+      "log_loss": 0.06971597058873563,
+      "ece": 0.002055989069038935,
+      "aece": 0.0023588258206540557,
+      "mean_score": 0.017475528936009947,
+      "prevalence": 0.017475143115396205,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 3248,
+          "mean_score": 0.014270344965536202,
+          "melanoma_fraction": 0.013546798029556651
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 50,
+          "mean_score": 0.13218980532914504,
+          "melanoma_fraction": 0.2
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 18,
+          "mean_score": 0.22106867459895221,
+          "melanoma_fraction": 0.2222222222222222
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "images": 3,
+          "mean_score": 0.3541578937723448,
+          "melanoma_fraction": 0.0
+        }
+      ]
+    },
+    "platt": {
+      "roc_auc": 0.8683077964237753,
+      "average_precision": 0.11620832049849415,
+      "brier_score": 0.0162602748042133,
+      "brier_skill_score": 0.052970312483290205,
+      "log_loss": 0.0696378407934714,
+      "ece": 0.0008410390467805232,
+      "aece": 0.0019013931242141174,
+      "mean_score": 0.017468714233289797,
+      "prevalence": 0.017475143115396205,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 3239,
+          "mean_score": 0.013585630911833771,
+          "melanoma_fraction": 0.013584439641864773
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 54,
+          "mean_score": 0.1324997672452538,
+          "melanoma_fraction": 0.12962962962962962
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 23,
+          "mean_score": 0.24320117269618013,
+          "melanoma_fraction": 0.30434782608695654
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "images": 2,
+          "mean_score": 0.39098243750111733,
+          "melanoma_fraction": 0.0
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "images": 1,
+          "mean_score": 0.44422473860117456,
+          "melanoma_fraction": 0.0
+        }
+      ]
+    },
+    "isotonic": {
+      "roc_auc": 0.8786097981368102,
+      "average_precision": 0.12241409790399875,
+      "brier_score": 0.015893413151963954,
+      "brier_skill_score": 0.07433704091038518,
+      "log_loss": 0.06696023738681536,
+      "ece": 0.0,
+      "aece": 0.0015089248052646412,
+      "mean_score": 0.017475143115396205,
+      "prevalence": 0.017475143115396205,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 3160,
+          "mean_score": 0.010759493670886076,
+          "melanoma_fraction": 0.010759493670886076
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 135,
+          "mean_score": 0.1259259259259259,
+          "melanoma_fraction": 0.1259259259259259
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 24,
+          "mean_score": 0.2916666666666667,
+          "melanoma_fraction": 0.2916666666666667
+        }
+      ]
+    }
+  },
+  "test_metrics": {
+    "raw": {
+      "roc_auc": 0.873789764868603,
+      "average_precision": 0.14158053043555904,
+      "brier_score": 0.1934301232326378,
+      "brier_skill_score": -10.240737929394765,
+      "log_loss": 0.5349471773415944,
+      "ece": 0.31343524194474637,
+      "aece": 0.31343524194474637,
+      "mean_score": 0.33094996337008226,
+      "prevalence": 0.01751472142533595,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 2533,
+          "mean_score": 0.01967653175345158,
+          "melanoma_fraction": 0.0011843663639952626
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 482,
+          "mean_score": 0.1489820644538164,
+          "melanoma_fraction": 0.002074688796680498
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 414,
+          "mean_score": 0.24991369347467468,
+          "melanoma_fraction": 0.004830917874396135
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "images": 406,
+          "mean_score": 0.348855502914931,
+          "melanoma_fraction": 0.0024630541871921183
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "images": 464,
+          "mean_score": 0.45090241089259847,
+          "melanoma_fraction": 0.004310344827586207
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "images": 576,
+          "mean_score": 0.5512465856440097,
+          "melanoma_fraction": 0.015625
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "images": 631,
+          "mean_score": 0.6503565780901115,
+          "melanoma_fraction": 0.022187004754358162
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "images": 651,
+          "mean_score": 0.7483461296869679,
+          "melanoma_fraction": 0.043010752688172046
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "images": 366,
+          "mean_score": 0.8398649406997667,
+          "melanoma_fraction": 0.09562841530054644
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "images": 100,
+          "mean_score": 0.9345634263753891,
+          "melanoma_fraction": 0.21
+        }
+      ]
+    },
+    "logit_prior_shift": {
+      "roc_auc": 0.873789764868603,
+      "average_precision": 0.14158053043555904,
+      "brier_score": 0.01606545031453352,
+      "brier_skill_score": 0.06639403581317094,
+      "log_loss": 0.06957188949506915,
+      "ece": 0.001412480529606737,
+      "aece": 0.003300180525071604,
+      "mean_score": 0.017840674838267113,
+      "prevalence": 0.01751472142533595,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 6484,
+          "mean_score": 0.014375752179986327,
+          "melanoma_fraction": 0.013880320789636027
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 100,
+          "mean_score": 0.13108365603658606,
+          "melanoma_fraction": 0.15
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 23,
+          "mean_score": 0.24304180399380015,
+          "melanoma_fraction": 0.30434782608695654
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "images": 10,
+          "mean_score": 0.34111436400261386,
+          "melanoma_fraction": 0.2
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "images": 5,
+          "mean_score": 0.42666064513135504,
+          "melanoma_fraction": 0.2
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "images": 1,
+          "mean_score": 0.7036383576128292,
+          "melanoma_fraction": 1.0
+        }
+      ]
+    },
+    "platt": {
+      "roc_auc": 0.873789764868603,
+      "average_precision": 0.14158053043555904,
+      "brier_score": 0.016090598031010105,
+      "brier_skill_score": 0.06493263525305215,
+      "log_loss": 0.0695729830121034,
+      "ece": 0.0011014952436568053,
+      "aece": 0.002424600998940418,
+      "mean_score": 0.017910822008170263,
+      "prevalence": 0.01751472142533595,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 6462,
+          "mean_score": 0.01367305432114019,
+          "melanoma_fraction": 0.013618074899411947
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 113,
+          "mean_score": 0.13102618208990496,
+          "melanoma_fraction": 0.1415929203539823
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 26,
+          "mean_score": 0.24400471947217653,
+          "melanoma_fraction": 0.2692307692307692
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "images": 13,
+          "mean_score": 0.35371740313904854,
+          "melanoma_fraction": 0.07692307692307693
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "images": 6,
+          "mean_score": 0.456567881588633,
+          "melanoma_fraction": 0.5
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "images": 2,
+          "mean_score": 0.5028426577048999,
+          "melanoma_fraction": 0.0
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "images": 1,
+          "mean_score": 0.7745970087186649,
+          "melanoma_fraction": 1.0
+        }
+      ]
+    },
+    "isotonic": {
+      "roc_auc": 0.8678796839477909,
+      "average_precision": 0.11616304045020118,
+      "brier_score": 0.01602238176495711,
+      "brier_skill_score": 0.06889686355632085,
+      "log_loss": 0.08440666323914044,
+      "ece": 0.0007594559267961592,
+      "aece": 0.002835560501923688,
+      "mean_score": 0.01735159834704418,
+      "prevalence": 0.01751472142533595,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 6312,
+          "mean_score": 0.010841744227052539,
+          "melanoma_fraction": 0.010773130544993664
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 268,
+          "mean_score": 0.12665999859944524,
+          "melanoma_fraction": 0.13805970149253732
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 43,
+          "mean_score": 0.29166666666666663,
+          "melanoma_fraction": 0.2558139534883721
+        }
+      ]
+    }
+  },
+  "paired_test_deltas_vs_raw": {
+    "logit_prior_shift": {
+      "brier_delta_95_ci": [
+        -0.1989674095216142,
+        -0.1567092960961954
+      ],
+      "ece_delta_95_ci": [
+        -0.34204342696389906,
+        -0.28127301956783873
+      ],
+      "aece_delta_95_ci": [
+        -0.3406457516495603,
+        -0.27943472690189747
+      ]
+    },
+    "platt": {
+      "brier_delta_95_ci": [
+        -0.1989220898663823,
+        -0.15671219902456773
+      ],
+      "ece_delta_95_ci": [
+        -0.34225676625988183,
+        -0.2811343247567339
+      ],
+      "aece_delta_95_ci": [
+        -0.34166983692032193,
+        -0.28015563966659546
+      ]
+    },
+    "isotonic": {
+      "brier_delta_95_ci": [
+        -0.19881748398908486,
+        -0.1566892278193552
+      ],
+      "ece_delta_95_ci": [
+        -0.34322526670215664,
+        -0.28134540685108944
+      ],
+      "aece_delta_95_ci": [
+        -0.3413376871594191,
+        -0.2796984402016539
+      ]
+    }
+  },
+  "uncertainty_error_detection_auc": {
+    "epistemic_std": 0.4786599009340014,
+    "predictive_entropy": 0.46590404926027007,
+    "spearman_epistemic_vs_entropy": 0.7381505986947806
+  },
+  "selective_deferral": [
+    {
+      "uncertainty_signal": "epistemic_std",
+      "coverage": 1.0,
+      "retained_images": 6623,
+      "deferred_images": 0,
+      "retained_tp": 48,
+      "retained_fp": 263,
+      "retained_fn": 68,
+      "retained_tn": 6244,
+      "retained_sensitivity": 0.41379310344827586,
+      "retained_specificity": 0.9595819886276318,
+      "retained_roc_auc": 0.873789764868603,
+      "deferred_melanomas": 0,
+      "deferred_false_positives": 0
+    },
+    {
+      "uncertainty_signal": "epistemic_std",
+      "coverage": 0.95,
+      "retained_images": 6292,
+      "deferred_images": 331,
+      "retained_tp": 48,
+      "retained_fp": 263,
+      "retained_fn": 65,
+      "retained_tn": 5916,
+      "retained_sensitivity": 0.4247787610619469,
+      "retained_specificity": 0.9574364783945623,
+      "retained_roc_auc": 0.8772891910510479,
+      "deferred_melanomas": 3,
+      "deferred_false_positives": 0
+    },
+    {
+      "uncertainty_signal": "epistemic_std",
+      "coverage": 0.9,
+      "retained_images": 5961,
+      "deferred_images": 662,
+      "retained_tp": 48,
+      "retained_fp": 263,
+      "retained_fn": 61,
+      "retained_tn": 5589,
+      "retained_sensitivity": 0.44036697247706424,
+      "retained_specificity": 0.9550580997949419,
+      "retained_roc_auc": 0.8798967811522134,
+      "deferred_melanomas": 7,
+      "deferred_false_positives": 0
+    },
+    {
+      "uncertainty_signal": "epistemic_std",
+      "coverage": 0.85,
+      "retained_images": 5630,
+      "deferred_images": 993,
+      "retained_tp": 48,
+      "retained_fp": 262,
+      "retained_fn": 54,
+      "retained_tn": 5266,
+      "retained_sensitivity": 0.47058823529411764,
+      "retained_specificity": 0.9526049204052098,
+      "retained_roc_auc": 0.8807443744502143,
+      "deferred_melanomas": 14,
+      "deferred_false_positives": 1
+    },
+    {
+      "uncertainty_signal": "epistemic_std",
+      "coverage": 0.8,
+      "retained_images": 5298,
+      "deferred_images": 1325,
+      "retained_tp": 47,
+      "retained_fp": 257,
+      "retained_fn": 50,
+      "retained_tn": 4944,
+      "retained_sensitivity": 0.4845360824742268,
+      "retained_specificity": 0.9505864256873678,
+      "retained_roc_auc": 0.8841420266126458,
+      "deferred_melanomas": 19,
+      "deferred_false_positives": 6
+    },
+    {
+      "uncertainty_signal": "epistemic_std",
+      "coverage": 0.7,
+      "retained_images": 4636,
+      "deferred_images": 1987,
+      "retained_tp": 44,
+      "retained_fp": 245,
+      "retained_fn": 42,
+      "retained_tn": 4305,
+      "retained_sensitivity": 0.5116279069767442,
+      "retained_specificity": 0.9461538461538461,
+      "retained_roc_auc": 0.8976769741886022,
+      "deferred_melanomas": 30,
+      "deferred_false_positives": 18
+    },
+    {
+      "uncertainty_signal": "predictive_entropy",
+      "coverage": 1.0,
+      "retained_images": 6623,
+      "deferred_images": 0,
+      "retained_tp": 48,
+      "retained_fp": 263,
+      "retained_fn": 68,
+      "retained_tn": 6244,
+      "retained_sensitivity": 0.41379310344827586,
+      "retained_specificity": 0.9595819886276318,
+      "retained_roc_auc": 0.873789764868603,
+      "deferred_melanomas": 0,
+      "deferred_false_positives": 0
+    },
+    {
+      "uncertainty_signal": "predictive_entropy",
+      "coverage": 0.95,
+      "retained_images": 6292,
+      "deferred_images": 331,
+      "retained_tp": 48,
+      "retained_fp": 263,
+      "retained_fn": 65,
+      "retained_tn": 5916,
+      "retained_sensitivity": 0.4247787610619469,
+      "retained_specificity": 0.9574364783945623,
+      "retained_roc_auc": 0.8766146253295848,
+      "deferred_melanomas": 3,
+      "deferred_false_positives": 0
+    },
+    {
+      "uncertainty_signal": "predictive_entropy",
+      "coverage": 0.9,
+      "retained_images": 5961,
+      "deferred_images": 662,
+      "retained_tp": 48,
+      "retained_fp": 263,
+      "retained_fn": 63,
+      "retained_tn": 5587,
+      "retained_sensitivity": 0.43243243243243246,
+      "retained_specificity": 0.9550427350427351,
+      "retained_roc_auc": 0.8766443366443366,
+      "deferred_melanomas": 5,
+      "deferred_false_positives": 0
+    },
+    {
+      "uncertainty_signal": "predictive_entropy",
+      "coverage": 0.85,
+      "retained_images": 5630,
+      "deferred_images": 993,
+      "retained_tp": 48,
+      "retained_fp": 263,
+      "retained_fn": 59,
+      "retained_tn": 5260,
+      "retained_sensitivity": 0.4485981308411215,
+      "retained_specificity": 0.9523809523809523,
+      "retained_roc_auc": 0.8802052927350534,
+      "deferred_melanomas": 9,
+      "deferred_false_positives": 0
+    },
+    {
+      "uncertainty_signal": "predictive_entropy",
+      "coverage": 0.8,
+      "retained_images": 5298,
+      "deferred_images": 1325,
+      "retained_tp": 48,
+      "retained_fp": 263,
+      "retained_fn": 51,
+      "retained_tn": 4936,
+      "retained_sensitivity": 0.48484848484848486,
+      "retained_specificity": 0.9494133487209079,
+      "retained_roc_auc": 0.8913407978612826,
+      "deferred_melanomas": 17,
+      "deferred_false_positives": 0
+    },
+    {
+      "uncertainty_signal": "predictive_entropy",
+      "coverage": 0.7,
+      "retained_images": 4636,
+      "deferred_images": 1987,
+      "retained_tp": 48,
+      "retained_fp": 263,
+      "retained_fn": 43,
+      "retained_tn": 4282,
+      "retained_sensitivity": 0.5274725274725275,
+      "retained_specificity": 0.9421342134213422,
+      "retained_roc_auc": 0.8999818663185,
+      "deferred_melanomas": 25,
+      "deferred_false_positives": 0
+    }
+  ]
+}

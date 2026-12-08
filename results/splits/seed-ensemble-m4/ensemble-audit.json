@@ -1,0 +1,1315 @@
+{
+  "images": 6623,
+  "patients": 412,
+  "positive_images": 116,
+  "prevalence": 0.01751472142533595,
+  "prevalence_reference_brier": 0.01720795595872883,
+  "bootstrap": {
+    "seed": 42,
+    "requested": 1000,
+    "retained": 1000
+  },
+  "models": {
+    "resnet18-short-seed-42": {
+      "roc_auc": 0.8585528581951533,
+      "average_precision": 0.14113084334885756,
+      "ranking_95_percent_intervals": {
+        "roc_auc": [
+          0.819601055448185,
+          0.8976888582926273
+        ],
+        "average_precision": [
+          0.09335328288663325,
+          0.21405144173978388
+        ]
+      },
+      "operating_point": {
+        "sensitivity": 0.1724137931034483,
+        "specificity": 0.9866297833102813,
+        "95_percent_intervals": {
+          "sensitivity": [
+            0.10654495777446596,
+            0.24811046511627902
+          ],
+          "specificity": [
+            0.9813407697308784,
+            0.9915621182755034
+          ]
+        }
+      },
+      "brier_score": 0.20424838353364316,
+      "ece": 0.3121940897053134,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 2752,
+          "mean_score": 0.017759052688322792,
+          "melanoma_fraction": 0.0010901162790697674
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 470,
+          "mean_score": 0.14816899077689394,
+          "melanoma_fraction": 0.00425531914893617
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 378,
+          "mean_score": 0.24951794731711585,
+          "melanoma_fraction": 0.010582010582010581
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "images": 346,
+          "mean_score": 0.349092272837038,
+          "melanoma_fraction": 0.002890173410404624
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "images": 328,
+          "mean_score": 0.45217701456532244,
+          "melanoma_fraction": 0.009146341463414634
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "images": 402,
+          "mean_score": 0.5540609048373664,
+          "melanoma_fraction": 0.012437810945273632
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "images": 602,
+          "mean_score": 0.6520350716042757,
+          "melanoma_fraction": 0.019933554817275746
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "images": 689,
+          "mean_score": 0.7497854574498314,
+          "melanoma_fraction": 0.036284470246734396
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "images": 483,
+          "mean_score": 0.8447631446964746,
+          "melanoma_fraction": 0.07039337474120083
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "images": 173,
+          "mean_score": 0.9355547414349683,
+          "melanoma_fraction": 0.15606936416184972
+        }
+      ],
+      "cutoff": 0.9259089231491089
+    },
+    "resnet18-short-seed-43": {
+      "roc_auc": 0.8582348982263133,
+      "average_precision": 0.11948602659495972,
+      "ranking_95_percent_intervals": {
+        "roc_auc": [
+          0.8195456214456041,
+          0.891882079473077
+        ],
+        "average_precision": [
+          0.08512800456624375,
+          0.18292690652653149
+        ]
+      },
+      "operating_point": {
+        "sensitivity": 0.28448275862068967,
+        "specificity": 0.9660365759950822,
+        "95_percent_intervals": {
+          "sensitivity": [
+            0.18953877005347594,
+            0.38891666666666663
+          ],
+          "specificity": [
+            0.9567575676320548,
+            0.9741027604422333
+          ]
+        }
+      },
+      "brier_score": 0.19116279380751106,
+      "ece": 0.30827162569235333,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 2616,
+          "mean_score": 0.012659526401329686,
+          "melanoma_fraction": 0.0015290519877675841
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 361,
+          "mean_score": 0.14664225620823884,
+          "melanoma_fraction": 0.0
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 386,
+          "mean_score": 0.2510378200541506,
+          "melanoma_fraction": 0.0025906735751295338
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "images": 419,
+          "mean_score": 0.3509405576812908,
+          "melanoma_fraction": 0.007159904534606206
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "images": 571,
+          "mean_score": 0.44982437155292665,
+          "melanoma_fraction": 0.0070052539404553416
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "images": 571,
+          "mean_score": 0.5501892378785356,
+          "melanoma_fraction": 0.017513134851138354
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "images": 610,
+          "mean_score": 0.6522193952662045,
+          "melanoma_fraction": 0.027868852459016394
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "images": 699,
+          "mean_score": 0.7507573523064369,
+          "melanoma_fraction": 0.04291845493562232
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "images": 315,
+          "mean_score": 0.8366618457294646,
+          "melanoma_fraction": 0.10793650793650794
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "images": 75,
+          "mean_score": 0.9399151523907979,
+          "melanoma_fraction": 0.17333333333333334
+        }
+      ],
+      "cutoff": 0.8273991942405701
+    },
+    "resnet18-short-seed-44": {
+      "roc_auc": 0.8647318802562758,
+      "average_precision": 0.12927308377829008,
+      "ranking_95_percent_intervals": {
+        "roc_auc": [
+          0.8266340285123646,
+          0.8983356189721377
+        ],
+        "average_precision": [
+          0.0884235056928982,
+          0.19963115138936424
+        ]
+      },
+      "operating_point": {
+        "sensitivity": 0.23275862068965517,
+        "specificity": 0.9767942216074996,
+        "95_percent_intervals": {
+          "sensitivity": [
+            0.14399848484848485,
+            0.3368769349845201
+          ],
+          "specificity": [
+            0.9704129860200598,
+            0.9828871038797087
+          ]
+        }
+      },
+      "brier_score": 0.20837093190884343,
+      "ece": 0.31984001043657223,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 2665,
+          "mean_score": 0.011857176487912825,
+          "melanoma_fraction": 0.00150093808630394
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 298,
+          "mean_score": 0.15167557585659444,
+          "melanoma_fraction": 0.003355704697986577
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 422,
+          "mean_score": 0.2499643081878599,
+          "melanoma_fraction": 0.0
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "images": 438,
+          "mean_score": 0.3483643316787127,
+          "melanoma_fraction": 0.00228310502283105
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "images": 411,
+          "mean_score": 0.4512131996543448,
+          "melanoma_fraction": 0.009732360097323601
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "images": 559,
+          "mean_score": 0.5543066797401482,
+          "melanoma_fraction": 0.017889087656529516
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "images": 572,
+          "mean_score": 0.6484751184503516,
+          "melanoma_fraction": 0.019230769230769232
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "images": 544,
+          "mean_score": 0.7521958161583718,
+          "melanoma_fraction": 0.03308823529411765
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "images": 494,
+          "mean_score": 0.8453593670356612,
+          "melanoma_fraction": 0.0728744939271255
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "images": 220,
+          "mean_score": 0.9381695397875526,
+          "melanoma_fraction": 0.1409090909090909
+        }
+      ],
+      "cutoff": 0.91187983751297
+    },
+    "seed-ensemble": {
+      "roc_auc": 0.873789764868603,
+      "average_precision": 0.14158053043555904,
+      "ranking_95_percent_intervals": {
+        "roc_auc": [
+          0.838344472712093,
+          0.908071579954792
+        ],
+        "average_precision": [
+          0.09906835239122326,
+          0.2107082414152153
+        ]
+      },
+      "operating_point": {
+        "sensitivity": 0.41379310344827586,
+        "specificity": 0.9595819886276318,
+        "95_percent_intervals": {
+          "sensitivity": [
+            0.3102964872703835,
+            0.5274879614767255
+          ],
+          "specificity": [
+            0.9491061228025032,
+            0.969572913274468
+          ]
+        }
+      },
+      "brier_score": 0.1934301232326378,
+      "ece": 0.31343524194474637,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 2533,
+          "mean_score": 0.01967653175345158,
+          "melanoma_fraction": 0.0011843663639952626
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 482,
+          "mean_score": 0.1489820644538164,
+          "melanoma_fraction": 0.002074688796680498
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 414,
+          "mean_score": 0.24991369347467468,
+          "melanoma_fraction": 0.004830917874396135
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "images": 406,
+          "mean_score": 0.348855502914931,
+          "melanoma_fraction": 0.0024630541871921183
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "images": 464,
+          "mean_score": 0.45090241089259847,
+          "melanoma_fraction": 0.004310344827586207
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "images": 576,
+          "mean_score": 0.5512465856440097,
+          "melanoma_fraction": 0.015625
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "images": 631,
+          "mean_score": 0.6503565780901115,
+          "melanoma_fraction": 0.022187004754358162
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "images": 651,
+          "mean_score": 0.7483461296869679,
+          "melanoma_fraction": 0.043010752688172046
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "images": 366,
+          "mean_score": 0.8398649406997667,
+          "melanoma_fraction": 0.09562841530054644
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "images": 100,
+          "mean_score": 0.9345634263753891,
+          "melanoma_fraction": 0.21
+        }
+      ],
+      "cutoff": 0.8304945826530457
+    },
+    "weighted-seed-ensemble": {
+      "roc_auc": 0.873887802525662,
+      "average_precision": 0.14198404659192845,
+      "ranking_95_percent_intervals": {
+        "roc_auc": [
+          0.8387417696698323,
+          0.9088412742028171
+        ],
+        "average_precision": [
+          0.09883737865455333,
+          0.21353012869318602
+        ]
+      },
+      "operating_point": {
+        "sensitivity": 0.8362068965517241,
+        "specificity": 0.760258183494698,
+        "95_percent_intervals": {
+          "sensitivity": [
+            0.7526804915514593,
+            0.9062632415254237
+          ],
+          "specificity": [
+            0.7275592127210053,
+            0.7918156246303225
+          ]
+        }
+      },
+      "brier_score": 0.19332231636504704,
+      "ece": 0.3135903859746754,
+      "reliability_bins": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "images": 2528,
+          "mean_score": 0.0188577405469703,
+          "melanoma_fraction": 0.0011867088607594937
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "images": 470,
+          "mean_score": 0.1500986395590511,
+          "melanoma_fraction": 0.002127659574468085
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "images": 419,
+          "mean_score": 0.25054399111608017,
+          "melanoma_fraction": 0.002386634844868735
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "images": 426,
+          "mean_score": 0.35249681395980415,
+          "melanoma_fraction": 0.004694835680751174
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "images": 471,
+          "mean_score": 0.45389000117811407,
+          "melanoma_fraction": 0.004246284501061571
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "images": 568,
+          "mean_score": 0.5521244698099163,
+          "melanoma_fraction": 0.01584507042253521
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "images": 640,
+          "mean_score": 0.6507224128697999,
+          "melanoma_fraction": 0.0234375
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "images": 641,
+          "mean_score": 0.7490039896539612,
+          "melanoma_fraction": 0.0421216848673947
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "images": 364,
+          "mean_score": 0.840013876455007,
+          "melanoma_fraction": 0.09615384615384616
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "images": 96,
+          "mean_score": 0.9356352140506109,
+          "melanoma_fraction": 0.21875
+        }
+      ],
+      "cutoff": 0.6121569871902466
+    }
+  },
+  "paired_ranking_differences": [
+    {
+      "run": "resnet18-short-seed-43",
+      "reference": "resnet18-short-seed-42",
+      "metric": "roc_auc",
+      "difference": -0.000317959968839987,
+      "95_percent_interval": [
+        -0.030776651629511754,
+        0.0317073469452206
+      ]
+    },
+    {
+      "run": "resnet18-short-seed-43",
+      "reference": "resnet18-short-seed-42",
+      "metric": "average_precision",
+      "difference": -0.021644816753897844,
+      "95_percent_interval": [
+        -0.06753341012182464,
+        0.01658192723908214
+      ]
+    },
+    {
+      "run": "resnet18-short-seed-44",
+      "reference": "resnet18-short-seed-42",
+      "metric": "roc_auc",
+      "difference": 0.00617902206112253,
+      "95_percent_interval": [
+        -0.019153079863154555,
+        0.03207168142309997
+      ]
+    },
+    {
+      "run": "resnet18-short-seed-44",
+      "reference": "resnet18-short-seed-42",
+      "metric": "average_precision",
+      "difference": -0.011857759570567478,
+      "95_percent_interval": [
+        -0.05136271754299329,
+        0.024053306253674876
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-42",
+      "metric": "roc_auc",
+      "difference": 0.01523690667344979,
+      "95_percent_interval": [
+        -0.0011569510753598855,
+        0.03326054602235257
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-42",
+      "metric": "average_precision",
+      "difference": 0.0004496870867014835,
+      "95_percent_interval": [
+        -0.03020546714404258,
+        0.02681602446119236
+      ]
+    },
+    {
+      "run": "weighted-seed-ensemble",
+      "reference": "resnet18-short-seed-42",
+      "metric": "roc_auc",
+      "difference": 0.015334944330508749,
+      "95_percent_interval": [
+        -0.0033521888497016093,
+        0.035662290755211476
+      ]
+    },
+    {
+      "run": "weighted-seed-ensemble",
+      "reference": "resnet18-short-seed-42",
+      "metric": "average_precision",
+      "difference": 0.0008532032430708936,
+      "95_percent_interval": [
+        -0.03355435486559241,
+        0.031105192076996822
+      ]
+    }
+  ],
+  "subgroups": [
+    {
+      "field": "sex",
+      "group": "female",
+      "run": "resnet18-short-seed-42",
+      "images": 3330,
+      "patients": 207,
+      "positives": 44,
+      "true_positives": 5,
+      "false_positives": 34,
+      "sensitivity": 0.11363636363636363,
+      "specificity": 0.9896530736457699
+    },
+    {
+      "field": "sex",
+      "group": "female",
+      "run": "resnet18-short-seed-43",
+      "images": 3330,
+      "patients": 207,
+      "positives": 44,
+      "true_positives": 7,
+      "false_positives": 85,
+      "sensitivity": 0.1590909090909091,
+      "specificity": 0.9741326841144249
+    },
+    {
+      "field": "sex",
+      "group": "female",
+      "run": "resnet18-short-seed-44",
+      "images": 3330,
+      "patients": 207,
+      "positives": 44,
+      "true_positives": 6,
+      "false_positives": 58,
+      "sensitivity": 0.13636363636363635,
+      "specificity": 0.9823493609251369
+    },
+    {
+      "field": "sex",
+      "group": "female",
+      "run": "seed-ensemble",
+      "images": 3330,
+      "patients": 207,
+      "positives": 44,
+      "true_positives": 16,
+      "false_positives": 103,
+      "sensitivity": 0.36363636363636365,
+      "specificity": 0.9686548995739501
+    },
+    {
+      "field": "sex",
+      "group": "female",
+      "run": "weighted-seed-ensemble",
+      "images": 3330,
+      "patients": 207,
+      "positives": 44,
+      "true_positives": 35,
+      "false_positives": 682,
+      "sensitivity": 0.7954545454545454,
+      "specificity": 0.7924528301886793
+    },
+    {
+      "field": "sex",
+      "group": "male",
+      "run": "resnet18-short-seed-42",
+      "images": 3293,
+      "patients": 205,
+      "positives": 72,
+      "true_positives": 15,
+      "false_positives": 53,
+      "sensitivity": 0.20833333333333334,
+      "specificity": 0.9835454827693263
+    },
+    {
+      "field": "sex",
+      "group": "male",
+      "run": "resnet18-short-seed-43",
+      "images": 3293,
+      "patients": 205,
+      "positives": 72,
+      "true_positives": 26,
+      "false_positives": 136,
+      "sensitivity": 0.3611111111111111,
+      "specificity": 0.9577770878609128
+    },
+    {
+      "field": "sex",
+      "group": "male",
+      "run": "resnet18-short-seed-44",
+      "images": 3293,
+      "patients": 205,
+      "positives": 72,
+      "true_positives": 21,
+      "false_positives": 93,
+      "sensitivity": 0.2916666666666667,
+      "specificity": 0.9711269791990065
+    },
+    {
+      "field": "sex",
+      "group": "male",
+      "run": "seed-ensemble",
+      "images": 3293,
+      "patients": 205,
+      "positives": 72,
+      "true_positives": 32,
+      "false_positives": 160,
+      "sensitivity": 0.4444444444444444,
+      "specificity": 0.9503259857187208
+    },
+    {
+      "field": "sex",
+      "group": "male",
+      "run": "weighted-seed-ensemble",
+      "images": 3293,
+      "patients": 205,
+      "positives": 72,
+      "true_positives": 62,
+      "false_positives": 878,
+      "sensitivity": 0.8611111111111112,
+      "specificity": 0.7274138466314809
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "head/neck",
+      "run": "resnet18-short-seed-42",
+      "images": 429,
+      "patients": 175,
+      "positives": 15,
+      "true_positives": 7,
+      "false_positives": 17,
+      "sensitivity": 0.4666666666666667,
+      "specificity": 0.9589371980676329
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "head/neck",
+      "run": "resnet18-short-seed-43",
+      "images": 429,
+      "patients": 175,
+      "positives": 15,
+      "true_positives": 7,
+      "false_positives": 28,
+      "sensitivity": 0.4666666666666667,
+      "specificity": 0.9323671497584541
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "head/neck",
+      "run": "resnet18-short-seed-44",
+      "images": 429,
+      "patients": 175,
+      "positives": 15,
+      "true_positives": 8,
+      "false_positives": 34,
+      "sensitivity": 0.5333333333333333,
+      "specificity": 0.9178743961352657
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "head/neck",
+      "run": "seed-ensemble",
+      "images": 429,
+      "patients": 175,
+      "positives": 15,
+      "true_positives": 10,
+      "false_positives": 47,
+      "sensitivity": 0.6666666666666666,
+      "specificity": 0.8864734299516908
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "head/neck",
+      "run": "weighted-seed-ensemble",
+      "images": 429,
+      "patients": 175,
+      "positives": 15,
+      "true_positives": 14,
+      "false_positives": 197,
+      "sensitivity": 0.9333333333333333,
+      "specificity": 0.5241545893719807
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "lower extremity",
+      "run": "resnet18-short-seed-42",
+      "images": 1664,
+      "patients": 331,
+      "positives": 22,
+      "true_positives": 3,
+      "false_positives": 16,
+      "sensitivity": 0.13636363636363635,
+      "specificity": 0.9902557856272838
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "lower extremity",
+      "run": "resnet18-short-seed-43",
+      "images": 1664,
+      "patients": 331,
+      "positives": 22,
+      "true_positives": 6,
+      "false_positives": 37,
+      "sensitivity": 0.2727272727272727,
+      "specificity": 0.9774665042630938
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "lower extremity",
+      "run": "resnet18-short-seed-44",
+      "images": 1664,
+      "patients": 331,
+      "positives": 22,
+      "true_positives": 4,
+      "false_positives": 27,
+      "sensitivity": 0.18181818181818182,
+      "specificity": 0.9835566382460414
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "lower extremity",
+      "run": "seed-ensemble",
+      "images": 1664,
+      "patients": 331,
+      "positives": 22,
+      "true_positives": 11,
+      "false_positives": 44,
+      "sensitivity": 0.5,
+      "specificity": 0.9732034104750305
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "lower extremity",
+      "run": "weighted-seed-ensemble",
+      "images": 1664,
+      "patients": 331,
+      "positives": 22,
+      "true_positives": 19,
+      "false_positives": 327,
+      "sensitivity": 0.8636363636363636,
+      "specificity": 0.8008526187576126
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "oral/genital",
+      "run": "resnet18-short-seed-42",
+      "images": 21,
+      "patients": 12,
+      "positives": 0,
+      "true_positives": 0,
+      "false_positives": 1,
+      "sensitivity": null,
+      "specificity": 0.9523809523809523
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "oral/genital",
+      "run": "resnet18-short-seed-43",
+      "images": 21,
+      "patients": 12,
+      "positives": 0,
+      "true_positives": 0,
+      "false_positives": 0,
+      "sensitivity": null,
+      "specificity": 1.0
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "oral/genital",
+      "run": "resnet18-short-seed-44",
+      "images": 21,
+      "patients": 12,
+      "positives": 0,
+      "true_positives": 0,
+      "false_positives": 4,
+      "sensitivity": null,
+      "specificity": 0.8095238095238095
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "oral/genital",
+      "run": "seed-ensemble",
+      "images": 21,
+      "patients": 12,
+      "positives": 0,
+      "true_positives": 0,
+      "false_positives": 2,
+      "sensitivity": null,
+      "specificity": 0.9047619047619048
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "oral/genital",
+      "run": "weighted-seed-ensemble",
+      "images": 21,
+      "patients": 12,
+      "positives": 0,
+      "true_positives": 0,
+      "false_positives": 15,
+      "sensitivity": null,
+      "specificity": 0.2857142857142857
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "palms/soles",
+      "run": "resnet18-short-seed-42",
+      "images": 53,
+      "patients": 31,
+      "positives": 2,
+      "true_positives": 0,
+      "false_positives": 1,
+      "sensitivity": 0.0,
+      "specificity": 0.9803921568627451
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "palms/soles",
+      "run": "resnet18-short-seed-43",
+      "images": 53,
+      "patients": 31,
+      "positives": 2,
+      "true_positives": 0,
+      "false_positives": 0,
+      "sensitivity": 0.0,
+      "specificity": 1.0
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "palms/soles",
+      "run": "resnet18-short-seed-44",
+      "images": 53,
+      "patients": 31,
+      "positives": 2,
+      "true_positives": 0,
+      "false_positives": 0,
+      "sensitivity": 0.0,
+      "specificity": 1.0
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "palms/soles",
+      "run": "seed-ensemble",
+      "images": 53,
+      "patients": 31,
+      "positives": 2,
+      "true_positives": 0,
+      "false_positives": 0,
+      "sensitivity": 0.0,
+      "specificity": 1.0
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "palms/soles",
+      "run": "weighted-seed-ensemble",
+      "images": 53,
+      "patients": 31,
+      "positives": 2,
+      "true_positives": 1,
+      "false_positives": 6,
+      "sensitivity": 0.5,
+      "specificity": 0.8823529411764706
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "torso",
+      "run": "resnet18-short-seed-42",
+      "images": 3373,
+      "patients": 395,
+      "positives": 50,
+      "true_positives": 9,
+      "false_positives": 44,
+      "sensitivity": 0.18,
+      "specificity": 0.986758952753536
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "torso",
+      "run": "resnet18-short-seed-43",
+      "images": 3373,
+      "patients": 395,
+      "positives": 50,
+      "true_positives": 17,
+      "false_positives": 116,
+      "sensitivity": 0.34,
+      "specificity": 0.9650917845320494
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "torso",
+      "run": "resnet18-short-seed-44",
+      "images": 3373,
+      "patients": 395,
+      "positives": 50,
+      "true_positives": 11,
+      "false_positives": 67,
+      "sensitivity": 0.22,
+      "specificity": 0.9798374962383388
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "torso",
+      "run": "seed-ensemble",
+      "images": 3373,
+      "patients": 395,
+      "positives": 50,
+      "true_positives": 21,
+      "false_positives": 129,
+      "sensitivity": 0.42,
+      "specificity": 0.9611796569365032
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "torso",
+      "run": "weighted-seed-ensemble",
+      "images": 3373,
+      "patients": 395,
+      "positives": 50,
+      "true_positives": 44,
+      "false_positives": 775,
+      "sensitivity": 0.88,
+      "specificity": 0.7667770087270539
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "upper extremity",
+      "run": "resnet18-short-seed-42",
+      "images": 999,
+      "patients": 281,
+      "positives": 27,
+      "true_positives": 1,
+      "false_positives": 6,
+      "sensitivity": 0.037037037037037035,
+      "specificity": 0.9938271604938271
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "upper extremity",
+      "run": "resnet18-short-seed-43",
+      "images": 999,
+      "patients": 281,
+      "positives": 27,
+      "true_positives": 3,
+      "false_positives": 37,
+      "sensitivity": 0.1111111111111111,
+      "specificity": 0.9619341563786008
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "upper extremity",
+      "run": "resnet18-short-seed-44",
+      "images": 999,
+      "patients": 281,
+      "positives": 27,
+      "true_positives": 4,
+      "false_positives": 17,
+      "sensitivity": 0.14814814814814814,
+      "specificity": 0.9825102880658436
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "upper extremity",
+      "run": "seed-ensemble",
+      "images": 999,
+      "patients": 281,
+      "positives": 27,
+      "true_positives": 6,
+      "false_positives": 37,
+      "sensitivity": 0.2222222222222222,
+      "specificity": 0.9619341563786008
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "upper extremity",
+      "run": "weighted-seed-ensemble",
+      "images": 999,
+      "patients": 281,
+      "positives": 27,
+      "true_positives": 19,
+      "false_positives": 207,
+      "sensitivity": 0.7037037037037037,
+      "specificity": 0.787037037037037
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "missing",
+      "run": "resnet18-short-seed-42",
+      "images": 84,
+      "patients": 46,
+      "positives": 0,
+      "true_positives": 0,
+      "false_positives": 2,
+      "sensitivity": null,
+      "specificity": 0.9761904761904762
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "missing",
+      "run": "resnet18-short-seed-43",
+      "images": 84,
+      "patients": 46,
+      "positives": 0,
+      "true_positives": 0,
+      "false_positives": 3,
+      "sensitivity": null,
+      "specificity": 0.9642857142857143
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "missing",
+      "run": "resnet18-short-seed-44",
+      "images": 84,
+      "patients": 46,
+      "positives": 0,
+      "true_positives": 0,
+      "false_positives": 2,
+      "sensitivity": null,
+      "specificity": 0.9761904761904762
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "missing",
+      "run": "seed-ensemble",
+      "images": 84,
+      "patients": 46,
+      "positives": 0,
+      "true_positives": 0,
+      "false_positives": 4,
+      "sensitivity": null,
+      "specificity": 0.9523809523809523
+    },
+    {
+      "field": "anatom_site_general_challenge",
+      "group": "missing",
+      "run": "weighted-seed-ensemble",
+      "images": 84,
+      "patients": 46,
+      "positives": 0,
+      "true_positives": 0,
+      "false_positives": 33,
+      "sensitivity": null,
+      "specificity": 0.6071428571428572
+    }
+  ],
+  "paired_candidate_differences": [
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-42",
+      "metric": "roc_auc",
+      "difference": 0.01523690667344979,
+      "95_percent_interval": [
+        -0.0011569510753598855,
+        0.03326054602235257
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-42",
+      "metric": "average_precision",
+      "difference": 0.0004496870867014835,
+      "95_percent_interval": [
+        -0.03020546714404258,
+        0.02681602446119236
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-42",
+      "metric": "sensitivity",
+      "difference": 0.24137931034482757,
+      "95_percent_interval": [
+        0.16068802521008402,
+        0.3243243243243243
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-42",
+      "metric": "specificity",
+      "difference": -0.027047794682649506,
+      "95_percent_interval": [
+        -0.03455553804068688,
+        -0.020236371657463042
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-43",
+      "metric": "roc_auc",
+      "difference": 0.015554866642289777,
+      "95_percent_interval": [
+        0.00014847310057892506,
+        0.03061168861557565
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-43",
+      "metric": "average_precision",
+      "difference": 0.022094503840599328,
+      "95_percent_interval": [
+        0.0023809415298596853,
+        0.04624145474242863
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-43",
+      "metric": "sensitivity",
+      "difference": 0.1293103448275862,
+      "95_percent_interval": [
+        0.05598888888888889,
+        0.2021557688981145
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-43",
+      "metric": "specificity",
+      "difference": -0.006454587367450415,
+      "95_percent_interval": [
+        -0.011246593516924783,
+        -0.002256789670751819
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-44",
+      "metric": "roc_auc",
+      "difference": 0.00905788461232726,
+      "95_percent_interval": [
+        -0.003960782286423051,
+        0.02195200194967537
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-44",
+      "metric": "average_precision",
+      "difference": 0.012307446657268961,
+      "95_percent_interval": [
+        -0.015206027979274016,
+        0.03512276472556446
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-44",
+      "metric": "sensitivity",
+      "difference": 0.1810344827586207,
+      "95_percent_interval": [
+        0.1111111111111111,
+        0.2500462962962963
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "resnet18-short-seed-44",
+      "metric": "specificity",
+      "difference": -0.017212232979867848,
+      "95_percent_interval": [
+        -0.023652651172756563,
+        -0.011758542815138018
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "weighted-seed-ensemble",
+      "metric": "roc_auc",
+      "difference": -9.803765705895806e-05,
+      "95_percent_interval": [
+        -0.002404385173365242,
+        0.0021708617484811703
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "weighted-seed-ensemble",
+      "metric": "average_precision",
+      "difference": -0.00040351615636941007,
+      "95_percent_interval": [
+        -0.006207395544633065,
+        0.00580896223654644
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "weighted-seed-ensemble",
+      "metric": "sensitivity",
+      "difference": -0.42241379310344823,
+      "95_percent_interval": [
+        -0.5179856115107914,
+        -0.3185361356932153
+      ]
+    },
+    {
+      "run": "seed-ensemble",
+      "reference": "weighted-seed-ensemble",
+      "metric": "specificity",
+      "difference": 0.1993238051329338,
+      "95_percent_interval": [
+        0.17333760869827045,
+        0.2263769060004617
+      ]
+    }
+  ]
+}
