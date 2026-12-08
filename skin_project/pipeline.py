@@ -272,9 +272,9 @@ def train(args):
 def evaluate(args):
     validate_options(args)
     fingerprint = verify(args.splits)
+    if not args.runs:
+        raise ValueError('Provide at least one run directory')
     configs = [json.loads((Path(run) / 'config.json').read_text()) for run in args.runs]
-    if len({c['model'] for c in configs}) < 2:
-        raise ValueError('Compare at least two architectures')
     for run, c in zip(args.runs, configs):
         if c['split_sha256'] != fingerprint or digest(Path(run) / 'model.pt') != c['model_sha256']:
             raise ValueError('Mismatched split or checkpoint')

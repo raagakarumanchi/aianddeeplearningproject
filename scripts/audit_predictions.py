@@ -69,11 +69,19 @@ def ranking_metrics(target, scores):
     return np.array([roc_auc_score(target, scores), average_precision_score(target, scores)])
 
 
-def ranking_intervals(test, scores, replicates, seed):
+def operating_point(target, flagged):
+    return np.array([
+        flagged[target == 1].mean(),
+        1 - flagged[target == 0].mean(),
+    ])
+
+
+def bootstrap_metrics(test, scores, cutoffs, replicates, seed):
     # Sample complete patients with replacement. Every model uses the same draw.
     target = test.target.to_numpy()
     patients = list(test.groupby("patient_id").indices.values())
     rng = np.random.default_rng(seed)
+    flagged = {name: values >= cutoffs[name] for name, values in scores.items()}
     draws = []
     for _ in range(replicates):
         choices = rng.integers(len(patients), size=len(patients))
@@ -81,7 +89,13 @@ def ranking_intervals(test, scores, replicates, seed):
         sampled_target = target[indices]
         if sampled_target.min() == sampled_target.max():
             continue
-        draws.append([ranking_metrics(sampled_target, values[indices]) for values in scores.values()])
+        draws.append([
+            np.concatenate((
+                ranking_metrics(sampled_target, values[indices]),
+                operating_point(sampled_target, flagged[name][indices]),
+            ))
+            for name, values in scores.items()
+        ])
     if len(draws) < 2:
         raise ValueError("Fewer than two bootstrap samples contained both classes")
     return np.array(draws)
@@ -90,17 +104,23 @@ def ranking_intervals(test, scores, replicates, seed):
 def summarize(test, scores, cutoffs, replicates, seed):
     target = test.target.to_numpy()
     prevalence = float(target.mean())
-    draws = ranking_intervals(test, scores, replicates, seed)
+    draws = bootstrap_metrics(test, scores, cutoffs, replicates, seed)
     names = list(scores)
     metric_names = ["roc_auc", "average_precision"]
+    operating_names = ["sensitivity", "specificity"]
+    ranking_count = len(metric_names)
     metrics = {}
     for index, (name, values) in enumerate(scores.items()):
         bins = reliability_bins(target, values)
+        point = operating_point(target, values >= cutoffs[name])
+        intervals = np.percentile(draws[:, index], [2.5, 97.5], axis=0).T.tolist()
         metrics[name] = {
             **dict(zip(metric_names, ranking_metrics(target, values))),
-            "ranking_95_percent_intervals": dict(zip(
-                metric_names, np.percentile(draws[:, index], [2.5, 97.5], axis=0).T.tolist()
-            )),
+            "ranking_95_percent_intervals": dict(zip(metric_names, intervals[:ranking_count])),
+            "operating_point": {
+                **dict(zip(operating_names, point)),
+                "95_percent_intervals": dict(zip(operating_names, intervals[ranking_count:])),
+            },
             "brier_score": float(np.mean((values - target) ** 2)),
             "ece": sum(
                 row["images"] * abs(row["mean_score"] - row["melanoma_fraction"])
@@ -160,17 +180,43 @@ def summarize(test, scores, cutoffs, replicates, seed):
     }
 
 
+def plot_reliability(models, path):
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.figure import Figure
+
+    figure = Figure(figsize=(9, 4), layout="constrained")
+    FigureCanvasAgg(figure)
+    reliability, counts = figure.subplots(1, 2)
+    reliability.plot([0, 1], [0, 1], "--", color="0.55", label="Perfect calibration")
+    for name, model in models.items():
+        bins = model["reliability_bins"]
+        means = [row["mean_score"] for row in bins]
+        line, = reliability.plot(
+            means, [row["melanoma_fraction"] for row in bins], "o-", label=name,
+        )
+        counts.plot(means, [row["images"] for row in bins], "o-", color=line.get_color())
+    reliability.set(xlabel="Mean score in bin", ylabel="Observed melanoma fraction",
+                    xlim=(-0.02, 1.02), ylim=(-0.02, 1.02), title="Reliability")
+    reliability.legend()
+    counts.set(xlabel="Mean score in bin", ylabel="Images in bin", yscale="log",
+               xlim=(-0.02, 1.02), title="Bin sizes")
+    figure.savefig(path, dpi=160)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--splits", type=Path, default=Path("results/splits"))
     parser.add_argument("--evaluation", type=Path, default=Path("results/splits/evaluation"))
     parser.add_argument("--bootstrap", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--reliability-plot", type=Path, help="Save a reliability figure")
     args = parser.parse_args()
     if args.bootstrap < 2 or args.seed < 0:
         parser.error("--bootstrap must be at least 2 and --seed must be nonnegative")
     test, scores, cutoffs = load_scores(args.splits, args.evaluation)
     result = summarize(test, scores, cutoffs, args.bootstrap, args.seed)
+    if args.reliability_plot:
+        plot_reliability(result["models"], args.reliability_plot)
     print(json.dumps(result, indent=2, allow_nan=False))
 
 
