@@ -3,11 +3,12 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 import numpy as np
 import pandas as pd
 import torch
 from PIL import Image
-from skin_project.pipeline import prepare, verify, build_model, metrics, Lesions, train
+from skin_project.pipeline import prepare, verify, build_model, metrics, Lesions, train, main
 
 class PipelineTests(unittest.TestCase):
     def test_split_frozen_patient_disjoint_and_reproducible(self):
@@ -48,10 +49,35 @@ class PipelineTests(unittest.TestCase):
                 patience=1, lr=.001, no_augment=True, unweighted=False)
             train(args)
             config = json.loads((root / 'run/config.json').read_text())
+            self.assertEqual(config['seed'], 42)
             self.assertTrue(0 <= config['threshold'] <= 1)
             self.assertTrue((root / 'run/model.pt').is_file())
             self.assertEqual(len(pd.read_csv(root / 'run/validation_predictions.csv')),
                              len(pd.read_csv(root / 'splits/val.csv')))
+
+            with patch('sys.argv', [
+                'pipeline', 'train', '--model', 'cnn', '--epochs', '1',
+                '--size', '32', '--batch-size', '20', '--lr', '.001',
+                '--no-augment', '--splits', str(root / 'splits'),
+                '--images', str(images), '--out', str(root / 'repeat'),
+                '--seeds', '42', '43', '44',
+            ]):
+                main()
+
+            configs = []
+            for seed in (42, 43, 44):
+                run = root / 'repeat' / f'repeat-seed-{seed}'
+                current = json.loads((run / 'config.json').read_text())
+                self.assertEqual(current['seed'], seed)
+                self.assertEqual(current['split_sha256'], config['split_sha256'])
+                self.assertEqual(Path(current['out']), run)
+                self.assertTrue((run / 'model.pt').is_file())
+                configs.append(current)
+            self.assertEqual(len({row['model_sha256'] for row in configs}), 3)
+            self.assertEqual(
+                (root / 'repeat/repeat-seed-42/validation_predictions.csv').read_bytes(),
+                (root / 'run/validation_predictions.csv').read_bytes(),
+            )
 
     def test_missing_images_fail(self):
         with self.assertRaises(FileNotFoundError):
