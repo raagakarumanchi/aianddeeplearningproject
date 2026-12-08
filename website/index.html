@@ -29,6 +29,7 @@
           <a href="#why">Background</a>
           <a href="#try">Demo</a>
           <a href="#results">Results</a>
+          <a href="#ensemble-calibration">Ensemble</a>
           <a href="#method">Method</a>
           <a href="#disclaimer">Disclaimer</a>
         </nav>
@@ -61,8 +62,10 @@
             <img
               src="/assets/melanoma-nci.jpg"
               alt="Clinical photograph of a melanoma on skin, from the U.S. National Cancer Institute."
-              width="1600"
-              height="1113"
+              width="960"
+              height="668"
+              fetchpriority="high"
+              decoding="async"
               data-core
             >
           </div>
@@ -428,7 +431,7 @@
           <div class="why-layout">
             <figure class="scope">
               <div class="scope-glass">
-                <img src="/assets/melanoma-closeup.jpg" alt="Close-up clinical photograph of malignant melanoma with an invasive nodule." width="1280" height="1280" loading="lazy">
+                <img src="/assets/melanoma-closeup.jpg" alt="Close-up clinical photograph of malignant melanoma with an invasive nodule." width="960" height="960" loading="lazy" decoding="async">
               </div>
               <figcaption>
                 Figure 1. Malignant melanoma with invasive nodule (NCI 9182).
@@ -486,39 +489,39 @@
           </div>
           <div class="gallery-grid trio">
             <figure>
-              <img src="/assets/melanoma-nci.jpg" alt="NCI melanoma clinical photograph on fair skin." width="1600" height="1113" loading="lazy">
+              <img src="/assets/melanoma-nci.jpg" alt="NCI melanoma clinical photograph on fair skin." width="960" height="668" loading="lazy" decoding="async">
               <figcaption>Melanoma · trunk/skin · NCI AV-8500-3851 <sup><a href="#ref-nci-photo">8</a></sup></figcaption>
             </figure>
             <figure>
-              <img src="/assets/superficial-spreading.jpg" alt="Superficial spreading melanoma arising from a dysplastic nevus." width="1280" height="1047" loading="lazy">
+              <img src="/assets/superficial-spreading.jpg" alt="Superficial spreading melanoma arising from a dysplastic nevus." width="960" height="785" loading="lazy" decoding="async">
               <figcaption>Superficial spreading melanoma · NCI 9189 · Wikimedia Commons</figcaption>
             </figure>
             <figure>
-              <img src="/assets/melanoma-closeup.jpg" alt="Malignant melanoma with superficial spreading plaque and invasive nodule." width="1280" height="1280" loading="lazy">
+              <img src="/assets/melanoma-closeup.jpg" alt="Malignant melanoma with superficial spreading plaque and invasive nodule." width="960" height="960" loading="lazy" decoding="async">
               <figcaption>Nodular / invasive melanoma · NCI 9182 · Wikimedia Commons</figcaption>
             </figure>
             <figure>
-              <img src="/assets/acral-melanoma-sole.jpg" alt="Acral lentiginous melanoma on the sole of the foot." width="684" height="1026" loading="lazy">
+              <img src="/assets/acral-melanoma-sole.jpg" alt="Acral lentiginous melanoma on the sole of the foot." width="640" height="960" loading="lazy" decoding="async">
               <figcaption>Acral lentiginous melanoma · sole of foot · Wikimedia Commons</figcaption>
             </figure>
             <figure>
-              <img src="/assets/subungual-melanoma-thumb.jpg" alt="Subungual melanoma involving the thumb nail unit." width="1280" height="1707" loading="lazy">
+              <img src="/assets/subungual-melanoma-thumb.jpg" alt="Subungual melanoma involving the thumb nail unit." width="720" height="960" loading="lazy" decoding="async">
               <figcaption>Subungual melanoma · thumb nail bed · Wikimedia Commons</figcaption>
             </figure>
             <figure>
-              <img src="/assets/lentigo-maligna.jpg" alt="Lentigo maligna melanoma on sun-damaged facial skin of an older adult." width="1280" height="960" loading="lazy">
+              <img src="/assets/lentigo-maligna.jpg" alt="Lentigo maligna melanoma on sun-damaged facial skin of an older adult." width="960" height="720" loading="lazy" decoding="async">
               <figcaption>Lentigo maligna melanoma · cheek (head/neck) · Wikimedia Commons</figcaption>
             </figure>
             <figure>
-              <img src="/assets/abcd-nci.jpg" alt="NCI ABCD rule diagram comparing melanoma and a normal mole." width="1050" height="1400" loading="lazy">
+              <img src="/assets/abcd-nci.jpg" alt="NCI ABCD rule diagram comparing melanoma and a normal mole." width="720" height="960" loading="lazy" decoding="async">
               <figcaption>ABCD warning-sign comparison · NCI Visuals Online <sup><a href="#ref-abcd">5</a></sup></figcaption>
             </figure>
             <figure>
-              <img src="/assets/basal_cell_carcinoma.jpg" alt="Basal cell carcinoma clinical photograph." width="800" height="600" loading="lazy">
+              <img src="/assets/basal_cell_carcinoma.jpg" alt="Basal cell carcinoma clinical photograph." width="575" height="383" loading="lazy" decoding="async">
               <figcaption>Basal cell carcinoma · common non-melanoma skin cancer</figcaption>
             </figure>
             <figure>
-              <img src="/assets/squamous_cell_carcinoma.jpg" alt="Cutaneous squamous cell carcinoma on the lower extremity." width="1025" height="683" loading="lazy">
+              <img src="/assets/squamous_cell_carcinoma.jpg" alt="Cutaneous squamous cell carcinoma on the lower extremity." width="960" height="640" loading="lazy" decoding="async">
               <figcaption>Cutaneous squamous cell carcinoma · leg · Wikimedia Commons</figcaption>
             </figure>
           </div>
@@ -688,8 +691,46 @@
               </p>
             </article>
           </div>
+          <div class="deferral-explorer" data-deferral>
+            <div class="deferral-head">
+              <div>
+                <h3>Interactive selective deferral explorer</h3>
+                <p class="note">Adjust automated coverage on the weighted 3-seed ensemble (held-out SIIM–ISIC 2020 test set, 6,623 images).</p>
+              </div>
+              <div class="deferral-signals" role="group" aria-label="Uncertainty ranking signal">
+                <button type="button" class="fact-chip" data-deferral-signal="epistemic_std" aria-pressed="true">Epistemic seed std</button>
+                <button type="button" class="fact-chip" data-deferral-signal="predictive_entropy" aria-pressed="false">Predictive entropy</button>
+              </div>
+            </div>
+            <div class="deferral-slider-row">
+              <label for="deferral-coverage">Automated coverage: <strong id="deferral-coverage-label">80%</strong> <span id="deferral-deferred-label">(20% deferred to specialist review)</span></label>
+              <input id="deferral-coverage" type="range" min="0" max="5" step="1" value="4" aria-label="Automated coverage level">
+              <div class="deferral-ticks" aria-hidden="true">
+                <span>100%</span><span>95%</span><span>90%</span><span>85%</span><span>80%</span><span>70%</span>
+              </div>
+            </div>
+            <dl class="deferral-kpis" aria-live="polite">
+              <div>
+                <dt>Retained false positives</dt>
+                <dd id="def-retained-fp">1,352</dd>
+              </div>
+              <div>
+                <dt>False positives deferred</dt>
+                <dd id="def-deferred-fp">208</dd>
+              </div>
+              <div>
+                <dt>Retained missed melanomas</dt>
+                <dd id="def-retained-fn">14</dd>
+              </div>
+              <div>
+                <dt>Retained ROC-AUC</dt>
+                <dd id="def-retained-auc">0.884</dd>
+              </div>
+            </dl>
+          </div>
+
           <figure class="wide-figure">
-            <img src="/assets/calibration-deferral.png" alt="Held-out reliability curves before and after validation-only post-hoc calibration alongside selective deferral false-positive reduction." loading="lazy">
+            <img src="/assets/calibration-deferral.png" alt="Held-out reliability curves before and after validation-only post-hoc calibration alongside selective deferral false-positive reduction." loading="lazy" decoding="async">
             <figcaption>
               Left: held-out reliability of raw vs. validation-fitted logit prior shift, Platt scaling, and isotonic regression. Right: retained false positives as uncertain lesions are deferred for specialist review.
             </figcaption>

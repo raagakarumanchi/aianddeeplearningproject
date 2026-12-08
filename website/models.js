@@ -346,7 +346,13 @@ function renderDemoResult(payload) {
   const threshold = document.getElementById('demo-threshold');
   const decision = document.getElementById('demo-decision');
   if (modelName) modelName.textContent = architectures[payload.model]?.name || payload.model;
-  if (probability) probability.textContent = Number(payload.probability).toFixed(3);
+  if (probability) {
+    const rawText = Number(payload.probability).toFixed(3);
+    probability.textContent =
+      payload.calibrated_probability != null
+        ? `${rawText} (Platt: ${(Number(payload.calibrated_probability) * 100).toFixed(1)}%)`
+        : rawText;
+  }
   if (threshold) threshold.textContent = Number(payload.threshold).toFixed(3);
   if (decision) {
     decision.textContent = payload.above_threshold ? 'Above threshold' : 'Below threshold';
@@ -465,9 +471,70 @@ function setupInteractions() {
   });
 }
 
+const deferralData = {
+  epistemic_std: [
+    { cov: 100, fp: 1560, defFp: 0, fn: 19, auc: 0.8739 },
+    { cov: 95, fp: 1537, defFp: 23, fn: 17, auc: 0.8770 },
+    { cov: 90, fp: 1506, defFp: 54, fn: 16, auc: 0.8794 },
+    { cov: 85, fp: 1441, defFp: 119, fn: 15, auc: 0.8806 },
+    { cov: 80, fp: 1352, defFp: 208, fn: 14, auc: 0.8841 },
+    { cov: 70, fp: 1108, defFp: 452, fn: 11, auc: 0.8976 }
+  ],
+  predictive_entropy: [
+    { cov: 100, fp: 1560, defFp: 0, fn: 19, auc: 0.8739 },
+    { cov: 95, fp: 1560, defFp: 0, fn: 17, auc: 0.8748 },
+    { cov: 90, fp: 1560, defFp: 0, fn: 14, auc: 0.8770 },
+    { cov: 85, fp: 1560, defFp: 0, fn: 9, auc: 0.8825 },
+    { cov: 80, fp: 1485, defFp: 75, fn: 6, auc: 0.8897 },
+    { cov: 70, fp: 1092, defFp: 468, fn: 6, auc: 0.8997 }
+  ]
+};
+
+function setupDeferralExplorer() {
+  const host = document.querySelector('[data-deferral]');
+  const slider = document.getElementById('deferral-coverage');
+  if (!host || !slider) return;
+
+  let activeSignal = 'epistemic_std';
+
+  const render = () => {
+    const idx = Math.min(Math.max(Number(slider.value) || 0, 0), 5);
+    const row = deferralData[activeSignal][idx];
+    const covLabel = document.getElementById('deferral-coverage-label');
+    const defLabel = document.getElementById('deferral-deferred-label');
+    const fpEl = document.getElementById('def-retained-fp');
+    const defFpEl = document.getElementById('def-deferred-fp');
+    const fnEl = document.getElementById('def-retained-fn');
+    const aucEl = document.getElementById('def-retained-auc');
+    if (covLabel) covLabel.textContent = `${row.cov}%`;
+    if (defLabel) {
+      defLabel.textContent = row.cov === 100
+        ? '(all cases automated)'
+        : `(${100 - row.cov}% deferred to specialist review)`;
+    }
+    if (fpEl) fpEl.textContent = row.fp.toLocaleString('en-US');
+    if (defFpEl) defFpEl.textContent = row.defFp.toLocaleString('en-US');
+    if (fnEl) fnEl.textContent = String(row.fn);
+    if (aucEl) aucEl.textContent = row.auc.toFixed(3);
+  };
+
+  slider.addEventListener('input', render);
+  host.addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-deferral-signal]');
+    if (!btn) return;
+    activeSignal = btn.dataset.deferralSignal;
+    for (const b of host.querySelectorAll('[data-deferral-signal]')) {
+      b.setAttribute('aria-pressed', String(b === btn));
+    }
+    render();
+  });
+  render();
+}
+
 buildDotGrids();
 setupInteractions();
 setupDemo();
+setupDeferralExplorer();
 setupParallax();
 observeCounts();
 setModel(activeModel);
