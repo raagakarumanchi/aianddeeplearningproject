@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as tmp:
     ensemble_out = root / 'ensemble'
     evaluate(argparse.Namespace(splits=str(root/'splits'), images=str(root/'images'),
                                 out=str(ensemble_out), runs=members, batch_size=20,
-                                summarize_seeds=True, ensemble=True))
+                                summarize_seeds=True, ensemble=True, ensemble_min_sensitivity=0.8))
     comparison = json.loads((ensemble_out/'comparison.json').read_text())
     ensemble_row = comparison[-1]
     assert ensemble_row['run'] == 'seed-ensemble'
@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
         pd.read_csv(ensemble_out/f"{Path(run).name}_predictions.csv").probability
         for run in members
     ]
-    predictions = pd.read_csv(ensemble_out/'seed-ensemble_predictions.csv')
+    predictions = pd.read_csv(ensemble_out/'seed-ensemble_predictions.csv', float_precision='round_trip')
     np.testing.assert_allclose(predictions.probability, np.mean(member_scores, axis=0))
     options = argparse.Namespace(images=str(root/'images'), size=32, batch_size=20)
     validation_scores = [
@@ -70,3 +70,13 @@ with tempfile.TemporaryDirectory() as tmp:
     assert ensemble_row['tp'] == expected_metrics['tp']
     assert len(pd.read_csv(ensemble_out/'per_seed.csv')) == 3
     print('Ensemble score averages, validation cutoff, and separate seed summary passed.')
+
+    cutoffs = json.loads((ensemble_out/'ensemble_cutoffs.json').read_text())
+    baseline, constrained = cutoffs['operating_points']
+    assert baseline['threshold'] == ensemble_row['threshold']
+    assert constrained['validation']['recall'] >= 0.8
+    expected = metrics(test.target.to_numpy(), predictions.probability.to_numpy(),
+                       constrained['threshold'])
+    assert constrained['test']['fp'] == expected['fp']
+    assert constrained['test']['fn'] == expected['fn']
+    print('Validation sensitivity floor and held-out error counts passed.')
