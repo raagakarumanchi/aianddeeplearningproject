@@ -192,6 +192,27 @@ def validation_cutoff(y, p, min_sensitivity=None):
     return float(thresholds[np.argmax(f1)])
 
 
+def select_ensemble_weights(targets, member_scores, min_sensitivity):
+    """Select weights using validation false positives at a fixed sensitivity floor."""
+    equal = np.full(3, 1 / 3)
+    candidates = [equal]
+    # Keep all three models in the ensemble and use a coarse grid on purpose.
+    for first in range(1, 7):
+        for second in range(1, 8 - first):
+            candidates.append(np.array([first, second, 8 - first - second]) / 8)
+    best_key = None
+    for weights in candidates:
+        scores = (np.mean(member_scores, axis=0) if weights is equal
+                  else np.average(member_scores, weights=weights, axis=0))
+        cutoff = validation_cutoff(targets, scores, min_sensitivity)
+        false_positives = np.count_nonzero((targets == 0) & (scores >= cutoff))
+        key = (false_positives, np.sum((weights - equal) ** 2))
+        if best_key is None or key < best_key:
+            best_key = key
+            best = weights, cutoff, scores
+    return best
+
+
 def training_device():
     if torch.cuda.is_available():
         return torch.device('cuda')
@@ -328,6 +349,9 @@ def evaluate(args):
     summarize_seeds = getattr(args, 'summarize_seeds', False)
     ensemble = getattr(args, 'ensemble', False)
     min_sensitivity = getattr(args, 'ensemble_min_sensitivity', None)
+    optimize = getattr(args, 'optimize_ensemble', False)
+    if optimize and (not ensemble or min_sensitivity is None):
+        raise ValueError('--optimize-ensemble requires --ensemble and --ensemble-min-sensitivity')
     if min_sensitivity is not None and (not ensemble or not 0 < min_sensitivity <= 1):
         raise ValueError('--ensemble-min-sensitivity requires --ensemble and a value in (0, 1]')
     seeds = validate_seed_comparison(configs) if summarize_seeds or ensemble else []
@@ -338,6 +362,9 @@ def evaluate(args):
     if len(set(run_names)) != len(run_names):
         raise ValueError('Run directory names must be unique')
     ensemble_name = 'seed-ensemble'
+    weighted_name = 'weighted-seed-ensemble'
+    if optimize and weighted_name in run_names:
+        raise ValueError(f'{weighted_name} is reserved for weighted ensemble outputs')
     if ensemble and ensemble_name in run_names:
         raise ValueError(f'{ensemble_name} is reserved for ensemble outputs')
     if len({c['size'] for c in configs}) != 1:
@@ -371,6 +398,10 @@ def evaluate(args):
                 validation_cutoff(val_targets, scores, min_sensitivity)
                 for scores in validation_scores
             ]
+        if optimize:
+            weights, weighted_threshold, weighted_validation_scores = select_ensemble_weights(
+                val_targets, validation_scores, min_sensitivity
+            )
     test_scores = []
     test_batches = loader(frame, args)
     for run, c, name in zip(args.runs, configs, run_names):
@@ -392,6 +423,12 @@ def evaluate(args):
         results.append(dict(run=ensemble_name, model=configs[0]['model'],
                             threshold=ensemble_threshold, **metrics(y, scores, ensemble_threshold)))
         export_test_predictions(frame, y, scores, ensemble_threshold, ensemble_name, out, axes)
+    if optimize:
+        weighted_scores = scores if np.all(weights == weights[0]) else np.average(test_scores, weights=weights, axis=0)
+        weighted_test = metrics(y, weighted_scores, weighted_threshold)
+        results.append(dict(run=weighted_name, model=configs[0]['model'],
+                            threshold=weighted_threshold, **weighted_test))
+        export_test_predictions(frame, y, weighted_scores, weighted_threshold, weighted_name, out, axes)
     for ax, title, xlabel, ylabel in zip(axes, ['ROC', 'Precision–recall'], ['False positive rate', 'Recall'], ['Recall', 'Precision']):
         ax.set(title=title, xlabel=xlabel, ylabel=ylabel); ax.legend()
     fig.tight_layout(); fig.savefig(out / 'curves.png'); plt.close(fig)
@@ -442,6 +479,17 @@ def evaluate(args):
             constrained = operating_points[1]
             matched.append(dict(run=ensemble_name, threshold=sensitivity_threshold,
                                 validation=constrained['validation'], test=constrained['test']))
+            if optimize:
+                match = dict(run=weighted_name, threshold=weighted_threshold,
+                             weights=dict(zip(run_names, weights.tolist())),
+                             validation=metrics(val_targets, weighted_validation_scores, weighted_threshold),
+                             test=weighted_test)
+                matched.append(match)
+                report += [
+                    'The weighted ensemble minimizes validation false positives on a fixed grid '
+                    'at the same sensitivity floor. Ties favor weights closest to equal.',
+                    f"Weights by run: {match['weights']}.", '',
+                ]
             comparison = dict(min_validation_sensitivity=min_sensitivity,
                               operating_points=operating_points, matched_sensitivity=matched)
             (out / 'ensemble_cutoffs.json').write_text(json.dumps(comparison, indent=2))
@@ -531,6 +579,8 @@ def main():
                             help='Evaluate the equal-weight ensemble of three runs')
     evaluation.add_argument('--ensemble-min-sensitivity', type=float,
                             help='Compare the F1 cutoff with the highest cutoff meeting this validation sensitivity')
+    evaluation.add_argument('--optimize-ensemble', action='store_true',
+                            help='Tune positive ensemble weights on validation at the sensitivity floor')
     evaluation.add_argument('--summarize-seeds', action='store_true',
                             help='Report per-seed values, means, and sample standard deviations')
     for p in [training, evaluation]:

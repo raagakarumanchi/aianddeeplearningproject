@@ -47,9 +47,9 @@ with tempfile.TemporaryDirectory() as tmp:
     ensemble_out = root / 'ensemble'
     evaluate(argparse.Namespace(splits=str(root/'splits'), images=str(root/'images'),
                                 out=str(ensemble_out), runs=members, batch_size=20,
-                                summarize_seeds=True, ensemble=True, ensemble_min_sensitivity=0.8))
+                                summarize_seeds=True, ensemble=True, ensemble_min_sensitivity=0.8, optimize_ensemble=True))
     comparison = json.loads((ensemble_out/'comparison.json').read_text())
-    ensemble_row = comparison[-1]
+    ensemble_row = next(row for row in comparison if row['run'] == 'seed-ensemble')
     assert ensemble_row['run'] == 'seed-ensemble'
     member_scores = [
         pd.read_csv(ensemble_out/f"{Path(run).name}_predictions.csv").probability
@@ -80,8 +80,14 @@ with tempfile.TemporaryDirectory() as tmp:
     assert constrained['test']['fp'] == expected['fp']
     assert constrained['test']['fn'] == expected['fn']
     matched = cutoffs['matched_sensitivity']
-    assert [point['run'] for point in matched] == [*(Path(run).name for run in members), 'seed-ensemble']
+    assert [point['run'] for point in matched] == [*(Path(run).name for run in members), 'seed-ensemble', 'weighted-seed-ensemble']
     assert all(point['validation']['recall'] >= 0.8 for point in matched)
+    weighted = matched[-1]
+    assert weighted['validation']['fp'] <= matched[-2]['validation']['fp']
+    weighted_export = pd.read_csv(ensemble_out/'weighted-seed-ensemble_predictions.csv')
+    np.testing.assert_allclose(weighted_export.probability,
+                               np.average(member_scores, weights=list(weighted['weights'].values()), axis=0))
+    assert weighted['test']['fp'] == comparison[-1]['fp']
     provenance = json.loads((ensemble_out/'checkpoint_metadata.json').read_text())
     assert set(provenance) == {Path(run).name for run in members}
     for run in members:
