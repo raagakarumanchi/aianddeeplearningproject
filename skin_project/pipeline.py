@@ -20,7 +20,8 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from torchvision import models, transforms
 
-SEED = 42
+SPLIT_SEED = 42
+DEFAULT_TRAINING_SEED = 42
 
 def digest(path):
     checksum = hashlib.sha256()
@@ -86,7 +87,7 @@ def prepare(csv, out):
         raise ValueError('Need at least 10 patients for the fixed 10-fold protocol')
     # 10 grouped folds: 7 training, 1 validation, 2 test, approximately by images.
     folds = np.full(len(df), -1)
-    splitter = StratifiedGroupKFold(10, shuffle=True, random_state=SEED)
+    splitter = StratifiedGroupKFold(10, shuffle=True, random_state=SPLIT_SEED)
     for fold, (_, ids) in enumerate(splitter.split(df, df.target, df.patient_id)):
         folds[ids] = fold
     parts = {'train': df[folds < 7], 'val': df[folds == 7], 'test': df[folds >= 8]}
@@ -97,7 +98,7 @@ def prepare(csv, out):
             if name != other and set(part.patient_id) & set(other_part.patient_id):
                 raise ValueError('Patient leakage')
     out.mkdir(parents=True)
-    summary = {'seed': SEED, 'source_sha256': digest(csv), 'splits': {}}
+    summary = {'seed': SPLIT_SEED, 'source_sha256': digest(csv), 'splits': {}}
     for name, part in parts.items():
         path = out / f'{name}.csv'
         part.to_csv(path, index=False)
@@ -157,7 +158,7 @@ def loader(frame, args, train=False):
     return DataLoader(Lesions(frame, args.images, args.size, train and not args.no_augment,
                               getattr(args, 'image_extension', 'jpg')),
                       batch_size=args.batch_size, shuffle=train, num_workers=0,
-                      generator=torch.Generator().manual_seed(SEED))
+                      generator=torch.Generator().manual_seed(getattr(args, 'seed', DEFAULT_TRAINING_SEED)))
 
 def predict(model, batches, device):
     model.eval()
@@ -192,9 +193,13 @@ def training_device():
 def train(args):
     validate_options(args)
     fingerprint = verify(args.splits)
-    random.seed(SEED); np.random.seed(SEED); torch.manual_seed(SEED)
+    seed = getattr(args, 'seed', DEFAULT_TRAINING_SEED)
+    validate_seed(seed)
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
     if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(SEED)
+        torch.cuda.manual_seed_all(seed)
     device = training_device()
     out = Path(args.out)
     if out.exists():
@@ -254,7 +259,7 @@ def train(args):
     threshold = float(thresholds[np.argmax(f1)])
     config = vars(args).copy()
     config.update(
-        device=str(device), split_sha256=fingerprint, threshold=threshold, seed=SEED,
+        device=str(device), split_sha256=fingerprint, threshold=threshold, seed=seed,
         checkpoint_metric=checkpoint_metric, best_epoch=best_epoch, positive_weight_used=weight,
         best_val_auc=max(row['val_auc'] for row in history),
         best_val_average_precision=max(row['val_average_precision'] for row in history),
@@ -331,6 +336,27 @@ def evaluate(args):
                'One split and seed do not establish statistical superiority. Review exported errors and source images before drawing conclusions. Scores are uncalibrated; this is educational research, not clinical validation.']
     (out / 'report.md').write_text('\n'.join(report))
 
+def validate_seed(seed):
+    if type(seed) is not int or not 0 <= seed < 2**32:
+        raise ValueError('Training seed must be an integer in [0, 4294967295]')
+
+
+def train_seeds(args, seeds):
+    for seed in seeds:
+        validate_seed(seed)
+    if len(seeds) != 3 or len(set(seeds)) != 3:
+        raise ValueError('Provide three distinct training seeds')
+    root = Path(args.out)
+    runs = [root / f'{root.name}-seed-{seed}' for seed in seeds]
+    for run in runs:
+        if run.exists():
+            raise FileExistsError(f'Output already exists: {run}')
+    for seed, run in zip(seeds, runs):
+        options = vars(args).copy()
+        options.update(seed=seed, out=str(run))
+        train(argparse.Namespace(**options))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
@@ -345,6 +371,11 @@ def main():
     weighting.add_argument('--unweighted', action='store_true')
     weighting.add_argument('--positive-weight', type=float)
     training.add_argument('--no-augment', action='store_true')
+    seeding = training.add_mutually_exclusive_group()
+    seeding.add_argument('--seed', type=int, default=DEFAULT_TRAINING_SEED,
+                         help='Training seed for a single run (default: %(default)s)')
+    seeding.add_argument('--seeds', nargs=3, type=int, metavar='SEED',
+                         help='Train three runs with distinct seeds under --out')
     evaluation = sub.add_parser('evaluate'); evaluation.add_argument('--runs', nargs='+', required=True)
     for p in [training, evaluation]:
         p.add_argument('--splits', default='results/splits'); p.add_argument('--images', default='data/jpeg/train')
@@ -354,7 +385,12 @@ def main():
     if args.command == 'prepare':
         print(json.dumps(prepare(args.csv, args.out), indent=2))
     elif args.command == 'train':
-        train(args)
+        seeds = args.seeds
+        del args.seeds
+        if seeds is None:
+            train(args)
+        else:
+            train_seeds(args, seeds)
     else:
         evaluate(args)
 
