@@ -44,7 +44,7 @@
           "lower": 0.1,
           "upper": 0.2,
           "images": 6,
-          "mean_score": 0.1951501717170079,
+          "mean_score": 0.19515017171700796,
           "melanoma_fraction": 0.0
         },
         {
@@ -140,14 +140,14 @@
           "lower": 0.0,
           "upper": 0.1,
           "images": 2717,
-          "mean_score": 0.028765960867530537,
+          "mean_score": 0.02876596086753058,
           "melanoma_fraction": 0.001104158998895841
         },
         {
           "lower": 0.1,
           "upper": 0.2,
           "images": 428,
-          "mean_score": 0.14369839887683075,
+          "mean_score": 0.1436983988768308,
           "melanoma_fraction": 0.002336448598130841
         },
         {
@@ -207,7 +207,7 @@
           "melanoma_fraction": 0.09362549800796813
         }
       ],
-      "cutoff": 0.9687943458557128
+      "cutoff": 0.9687943458557129
     }
   },
   "paired_ranking_differences": [

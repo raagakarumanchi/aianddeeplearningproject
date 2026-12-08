@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 from functools import lru_cache
@@ -47,12 +48,12 @@ def build_model(name: str):
     return model
 
 
-def preprocess(image: Image.Image):
+def preprocess(image: Image.Image, size: int = 224):
     from torchvision import transforms
 
     transform = transforms.Compose(
         [
-            transforms.Resize((224, 224)),
+            transforms.Resize((size, size)),
             transforms.ToTensor(),
             transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
         ]
@@ -66,13 +67,20 @@ def load_model(name: str):
     if not weights.is_file():
         raise FileNotFoundError(str(weights))
 
+    metadata_path = weights.with_name("checkpoint.json")
+    metadata = json.loads(metadata_path.read_text()) if metadata_path.is_file() else THRESHOLDS[name]
+    checkpoint = weights.read_bytes()
+    if (metadata.get("model") != name
+            or hashlib.sha256(checkpoint).hexdigest() != metadata.get("model_sha256")):
+        raise ValueError("Checkpoint does not match the evaluation metadata")
+
     import torch
 
     model = build_model(name)
-    state = torch.load(weights, map_location="cpu", weights_only=True)
+    state = torch.load(io.BytesIO(checkpoint), map_location="cpu", weights_only=True)
     model.load_state_dict(state)
     model.eval()
-    return model
+    return model, metadata
 
 
 @app.get("/health")
@@ -107,7 +115,7 @@ async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="Could not read image file") from error
 
     try:
-        net = load_model(name)
+        net, metadata = load_model(name)
     except FileNotFoundError:
         return JSONResponse(
             status_code=503,
@@ -126,11 +134,11 @@ async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
 
     import torch
 
-    tensor = preprocess(pil)
+    tensor = preprocess(pil, metadata["size"])
     with torch.no_grad():
         probability = float(net(tensor).flatten().sigmoid().cpu().item())
 
-    threshold = float(THRESHOLDS[name]["threshold"])
+    threshold = float(metadata["threshold"])
     above = probability >= threshold
     return {
         "status": "ok",
@@ -144,8 +152,8 @@ async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
             else "Score is below the validation-selected threshold"
         ),
         "held_out": {
-            "roc_auc": THRESHOLDS[name]["roc_auc"],
-            "average_precision": THRESHOLDS[name]["average_precision"],
+            "roc_auc": metadata["roc_auc"],
+            "average_precision": metadata["average_precision"],
         },
         "disclaimer": DISCLAIMER,
     }

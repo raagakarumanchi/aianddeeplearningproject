@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
-import shutil
+import hashlib
+import json
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,9 +17,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cnn", type=Path, help="Path to CNN model.pt")
     parser.add_argument("--resnet18", type=Path, help="Path to ResNet18 model.pt")
+    parser.add_argument("--evaluation", type=Path, help="Evaluation directory with checkpoint_metadata.json")
     args = parser.parse_args()
     if not args.cnn and not args.resnet18:
         raise SystemExit("Provide --cnn and/or --resnet18 paths to model.pt")
+
+    if args.evaluation:
+        metadata_by_run = json.loads((args.evaluation / "checkpoint_metadata.json").read_text())
+    else:
+        metadata_by_run = json.loads((DEST.parent / "thresholds.json").read_text())
 
     mapping = {"cnn": args.cnn, "resnet18": args.resnet18}
     for name, source in mapping.items():
@@ -25,9 +33,22 @@ def main():
             continue
         if not source.is_file():
             raise SystemExit(f"Missing checkpoint: {source}")
+        checkpoint = source.read_bytes()
+        digest = hashlib.sha256(checkpoint).hexdigest()
+        matches = [
+            metadata for metadata in metadata_by_run.values()
+            if metadata.get("model") == name and metadata.get("model_sha256") == digest
+        ]
+        if not matches:
+            raise SystemExit(f"No matching evaluation metadata for {source}. Pass --evaluation for that checkpoint.")
         target = DEST / name / "model.pt"
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
+        with tempfile.TemporaryDirectory(dir=target.parent) as temporary:
+            staged = Path(temporary)
+            (staged / "model.pt").write_bytes(checkpoint)
+            (staged / "checkpoint.json").write_text(json.dumps(matches[0], indent=2))
+            (staged / "model.pt").replace(target)
+            (staged / "checkpoint.json").replace(target.with_name("checkpoint.json"))
         print(f"Packaged {name} -> {target}")
 
 

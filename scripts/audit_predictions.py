@@ -23,12 +23,13 @@ def load_scores(split_dir, evaluation_dir):
 
     scores = {}
     cutoffs = {}
-    for row in pd.read_csv(evaluation_dir / "comparison.csv").itertuples(index=False):
+    for row in pd.read_csv(evaluation_dir / "comparison.csv", float_precision="round_trip").itertuples(index=False):
         if row.run in scores:
             raise ValueError(f"Duplicate run name: {row.run}")
         predictions = pd.read_csv(
             evaluation_dir / f"{row.run}_predictions.csv",
             dtype={"image_name": str, "patient_id": str},
+            float_precision="round_trip",
         )
         if predictions.image_name.duplicated().any() or set(predictions.image_name) != set(test.image_name):
             raise ValueError(f"{row.run}: prediction image IDs differ from the frozen test split")
@@ -40,6 +41,12 @@ def load_scores(split_dir, evaluation_dir):
             raise ValueError(f"{row.run}: scores must be finite and in [0, 1]")
         if not 0 <= row.threshold <= 1:
             raise ValueError(f"{row.run}: cutoff must be in [0, 1]")
+        flagged = values >= row.threshold
+        false_positives = int(np.count_nonzero(flagged & (test.target.to_numpy() == 0)))
+        false_negatives = int(np.count_nonzero(~flagged & (test.target.to_numpy() == 1)))
+        if ((hasattr(row, "fp") and row.fp != false_positives)
+                or (hasattr(row, "fn") and row.fn != false_negatives)):
+            raise ValueError(f"{row.run}: cutoff error counts differ from comparison.csv")
         scores[row.run] = values
         cutoffs[row.run] = row.threshold
     if not scores:
