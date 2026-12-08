@@ -276,6 +276,47 @@
             <a href="https://github.com/raagakarumanchi/columbia-stat3108-applied-dl-ai/blob/main/results/splits/prediction-audit/report.md">Calibration and uncertainty audit</a>
             <a href="https://github.com/raagakarumanchi/columbia-stat3108-applied-dl-ai/blob/main/results/splits/evaluation/report.md">Full report</a>
             <a href="/api/evaluation">Aggregate JSON</a>
+            <a href="#cohort-comparison">Compare all six across cohorts</a>
+          </div>
+        </section>
+
+        <section id="cohort-comparison" class="panel" aria-labelledby="cohort-comparison-title">
+          <div class="panel-head">
+            <h2 id="cohort-comparison-title">How the checkpoints performed across cohorts</h2>
+            <p>Melanoma prevalence was 1.75% in the held-out SIIM–ISIC 2020 split (116 of 6,623 images) and 21.4% in the named-diagnosis ISIC 2019 subset (1,327 of 6,191 images).</p>
+          </div>
+          <div class="table-wrap" role="region" aria-labelledby="cohort-comparison-title" tabindex="0">
+            <table class="metrics-table">
+              <caption>Six checkpoints evaluated at their original validation-selected cutoffs</caption>
+              <colgroup span="1"></colgroup>
+              <colgroup span="3"></colgroup>
+              <colgroup span="3"></colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" rowspan="2">Checkpoint</th>
+                  <th scope="colgroup" colspan="3">SIIM–ISIC 2020 · Internal</th>
+                  <th scope="colgroup" colspan="3">ISIC 2019 · External</th>
+                </tr>
+                <tr>
+                  <th scope="col">ROC-AUC</th><th scope="col">Melanomas flagged</th><th scope="col">Benign images flagged</th>
+                  <th scope="col">ROC-AUC</th><th scope="col">Melanomas flagged</th><th scope="col">Non-melanoma images flagged</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- cohort rows -->
+                <tr><th scope="row">CNN, 2 epochs</th><td>0.724</td><td>84 / 116</td><td>2,585 / 6,507</td><td>0.657</td><td>1,296 / 1,327</td><td>4,152 / 4,864</td></tr>
+                <tr><th scope="row">CNN, 10 epochs (epoch 8)</th><td>0.740</td><td>41 / 116</td><td>889 / 6,507</td><td>0.591</td><td>837 / 1,327</td><td>2,534 / 4,864</td></tr>
+                <tr><th scope="row">ResNet18, 2 epochs</th><td>0.858</td><td>18 / 116</td><td>100 / 6,507</td><td>0.760</td><td>480 / 1,327</td><td>391 / 4,864</td></tr>
+                <tr><th scope="row">ResNet18, epoch 9</th><td>0.872</td><td>50 / 116</td><td>303 / 6,507</td><td>0.705</td><td>813 / 1,327</td><td>1,702 / 4,864</td></tr>
+                <tr><th scope="row">ResNet18, reduced class weight</th><td>0.839</td><td>12 / 116</td><td>68 / 6,507</td><td>0.709</td><td>149 / 1,327</td><td>183 / 4,864</td></tr>
+                <tr><th scope="row">EfficientNet-B0, epoch 7</th><td>0.871</td><td>53 / 116</td><td>259 / 6,507</td><td>0.725</td><td>859 / 1,327</td><td>1,485 / 4,864</td></tr>
+                <!-- end cohort rows -->
+              </tbody>
+            </table>
+          </div>
+          <p>Epoch-9 ResNet18 had the highest internal ROC-AUC. The two-epoch ResNet18 ranked first on the external cohort, where it flagged 480 of 1,327 melanomas and 391 of 4,864 non-melanoma images at its frozen cutoff. The external comparison excludes 2,047 images with unknown diagnoses.</p>
+          <div class="links">
+            <a href="https://github.com/raagakarumanchi/columbia-stat3108-applied-dl-ai/blob/main/results/splits/isic-2019-external-evaluation/report.md">External evaluation protocol and limitations</a>
           </div>
         </section>
 
