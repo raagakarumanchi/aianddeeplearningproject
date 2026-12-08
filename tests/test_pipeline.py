@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import torch
 from PIL import Image
-from skin_project.pipeline import prepare, verify, build_model, metrics, Lesions, train, main
+from skin_project.pipeline import prepare, verify, build_model, metrics, Lesions, train, main, validation_cutoff
 
 class PipelineTests(unittest.TestCase):
     def test_split_frozen_patient_disjoint_and_reproducible(self):
@@ -86,6 +86,14 @@ class PipelineTests(unittest.TestCase):
         m = metrics(np.array([0,0,1,1]), np.array([.1,.8,.4,.9]), .5)
         self.assertEqual([m[k] for k in ['tn','fp','fn','tp']], [1,1,1,1])
         self.assertEqual(m['recall'], .5)
+    def test_sensitivity_floor_uses_highest_feasible_cutoff_with_ties(self):
+        targets = np.array([0, 1, 0, 1, 1])
+        scores = np.array([.7, .9, .8, .7, .7])
+        self.assertEqual(validation_cutoff(targets, scores, 2 / 3), .7)
+        self.assertEqual(validation_cutoff(targets, scores, 1 / 3), .9)
+        with self.assertRaises(ValueError):
+            validation_cutoff(targets, scores, float('nan'))
+
     def test_model_shapes(self):
         for name in ['cnn','resnet18']:
             model = build_model(name).eval()

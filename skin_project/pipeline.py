@@ -182,8 +182,12 @@ def metrics(y, p, threshold):
                 recall=recall_score(y, pred, zero_division=0), specificity=float(tn / (tn + fp)),
                 f1=f1_score(y, pred, zero_division=0), tn=int(tn), fp=int(fp), fn=int(fn), tp=int(tp))
 
-def validation_cutoff(y, p):
+def validation_cutoff(y, p, min_sensitivity=None):
     precision, recall, thresholds = precision_recall_curve(y, p)
+    if min_sensitivity is not None:
+        if not 0 < min_sensitivity <= 1:
+            raise ValueError('Minimum validation sensitivity must be in (0, 1]')
+        return float(thresholds[recall[:-1] >= min_sensitivity][-1])
     f1 = 2 * precision[:-1] * recall[:-1] / np.maximum(precision[:-1] + recall[:-1], 1e-12)
     return float(thresholds[np.argmax(f1)])
 
@@ -323,6 +327,9 @@ def evaluate(args):
     configs = [json.loads((Path(run) / 'config.json').read_text()) for run in args.runs]
     summarize_seeds = getattr(args, 'summarize_seeds', False)
     ensemble = getattr(args, 'ensemble', False)
+    min_sensitivity = getattr(args, 'ensemble_min_sensitivity', None)
+    if min_sensitivity is not None and (not ensemble or not 0 < min_sensitivity <= 1):
+        raise ValueError('--ensemble-min-sensitivity requires --ensemble and a value in (0, 1]')
     seeds = validate_seed_comparison(configs) if summarize_seeds or ensemble else []
     for run, c in zip(args.runs, configs):
         if c['split_sha256'] != fingerprint or digest(Path(run) / 'model.pt') != c['model_sha256']:
@@ -355,8 +362,11 @@ def evaluate(args):
             predict(load_evaluation_model(run, config, device), validation_batches, device)[1]
             for run, config in zip(args.runs, configs)
         ]
-        ensemble_threshold = validation_cutoff(validation.target.to_numpy(),
-                                              np.mean(validation_scores, axis=0))
+        val_targets = validation.target.to_numpy()
+        val_scores = np.mean(validation_scores, axis=0)
+        ensemble_threshold = validation_cutoff(val_targets, val_scores)
+        if min_sensitivity is not None:
+            sensitivity_threshold = validation_cutoff(val_targets, val_scores, min_sensitivity)
     test_scores = []
     test_batches = loader(frame, args)
     for run, c, name in zip(args.runs, configs, run_names):
@@ -397,6 +407,34 @@ def evaluate(args):
             f'Equal-weight mean of sigmoid scores from {", ".join(run_names)}.',
             'Its own cutoff maximizes F1 on averaged validation scores.', '',
         ]
+        if min_sensitivity is not None:
+            thresholds = {
+                'Validation F1': ensemble_threshold,
+                'Validation sensitivity floor': sensitivity_threshold,
+            }
+            operating_points = [
+                dict(policy=policy, threshold=threshold,
+                     validation=metrics(val_targets, val_scores, threshold),
+                     test=metrics(y, scores, threshold))
+                for policy, threshold in thresholds.items()
+            ]
+            comparison = dict(min_validation_sensitivity=min_sensitivity, operating_points=operating_points)
+            (out / 'ensemble_cutoffs.json').write_text(json.dumps(comparison, indent=2))
+            report += [
+                '### False positives at two validation-selected cutoffs', '',
+                f'The alternative takes the highest cutoff with validation sensitivity of at least {min_sensitivity:.1%}.',
+                'The sensitivity floor applies to validation. Held-out sensitivity can differ.', '',
+                '| Policy | Cutoff | Validation sensitivity | Test false positives | Test missed melanomas | Test sensitivity |',
+                '| --- | ---: | ---: | ---: | ---: | ---: |',
+            ]
+            for point in operating_points:
+                val, test = point['validation'], point['test']
+                report.append(
+                    f"| {point['policy']} | {point['threshold']:.6g} | {val['recall']:.1%} "
+                    f"| {test['fp']} | {test['fn']} | {test['recall']:.1%} |"
+                )
+            report.append('')
+
     if summarize_seeds:
         per_seed = pd.DataFrame(results[:len(seeds)]).loc[:, list(SEED_SUMMARY_METRICS)]
         per_seed.insert(0, 'seed', seeds)
@@ -458,6 +496,8 @@ def main():
     evaluation.add_argument('--runs', nargs='+', required=True)
     evaluation.add_argument('--ensemble', action='store_true',
                             help='Evaluate the equal-weight ensemble of three runs')
+    evaluation.add_argument('--ensemble-min-sensitivity', type=float,
+                            help='Compare the F1 cutoff with the highest cutoff meeting this validation sensitivity')
     evaluation.add_argument('--summarize-seeds', action='store_true',
                             help='Report per-seed values, means, and sample standard deviations')
     for p in [training, evaluation]:
