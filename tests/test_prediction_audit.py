@@ -41,6 +41,22 @@ class PredictionAuditTests(unittest.TestCase):
         np.testing.assert_allclose(scores["baseline"], [0.1, 0.5, 0.4, 0.9])
         self.assertEqual(cutoffs, {"baseline": 0.5})
 
+    def test_parsing_preserves_score_just_below_cutoff(self):
+        cutoff = 0.09417734788764953
+        score = 0.09417734788764952
+        (self.root / "comparison.csv").write_text(f"run,threshold\nbaseline,{cutoff}\n")
+        self.predictions.loc[0, "probability"] = score
+        self.predictions.to_csv(self.prediction_path, index=False)
+        _, scores, cutoffs = load_scores(self.root, self.root)
+        self.assertEqual(scores["baseline"][0], score)
+        self.assertEqual(cutoffs["baseline"], cutoff)
+        self.assertLess(scores["baseline"][0], cutoffs["baseline"])
+
+    def test_rejects_confusion_counts_that_disagree_with_scores(self):
+        (self.root / "comparison.csv").write_text("run,threshold,fp,fn\nbaseline,0.5,1,0\n")
+        with self.assertRaisesRegex(ValueError, "cutoff error counts differ"):
+            load_scores(self.root, self.root)
+
     def test_rejects_label_drift_and_modified_split(self):
         changed = self.predictions.copy()
         changed.loc[0, "target"] = 1

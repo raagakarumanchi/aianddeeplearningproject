@@ -367,6 +367,10 @@ def evaluate(args):
         ensemble_threshold = validation_cutoff(val_targets, val_scores)
         if min_sensitivity is not None:
             sensitivity_threshold = validation_cutoff(val_targets, val_scores, min_sensitivity)
+            member_thresholds = [
+                validation_cutoff(val_targets, scores, min_sensitivity)
+                for scores in validation_scores
+            ]
     test_scores = []
     test_batches = loader(frame, args)
     for run, c, name in zip(args.runs, configs, run_names):
@@ -393,6 +397,15 @@ def evaluate(args):
     fig.tight_layout(); fig.savefig(out / 'curves.png'); plt.close(fig)
     pd.DataFrame(results).to_csv(out / 'comparison.csv', index=False)
     (out / 'comparison.json').write_text(json.dumps(results, indent=2))
+    checkpoint_metadata = {
+        name: {
+            'model': row['model'], 'model_sha256': config['model_sha256'],
+            'size': config['size'], 'threshold': row['threshold'],
+            'roc_auc': row['roc_auc'], 'average_precision': row['average_precision'],
+        }
+        for name, config, row in zip(run_names, configs, results)
+    }
+    (out / 'checkpoint_metadata.json').write_text(json.dumps(checkpoint_metadata, indent=2))
     report = ['# Held-out test evaluation', '',
               f'Test images: {len(frame)}; melanoma cases: {int(frame.target.sum())}.',
               f'Always-negative accuracy: {1 - frame.target.mean():.4f}; recall: 0.',
@@ -418,7 +431,19 @@ def evaluate(args):
                      test=metrics(y, scores, threshold))
                 for policy, threshold in thresholds.items()
             ]
-            comparison = dict(min_validation_sensitivity=min_sensitivity, operating_points=operating_points)
+            matched = [
+                dict(run=name, threshold=threshold,
+                     validation=metrics(val_targets, member_val, threshold),
+                     test=metrics(y, member_test, threshold))
+                for name, threshold, member_val, member_test in zip(
+                    run_names, member_thresholds, validation_scores, test_scores
+                )
+            ]
+            constrained = operating_points[1]
+            matched.append(dict(run=ensemble_name, threshold=sensitivity_threshold,
+                                validation=constrained['validation'], test=constrained['test']))
+            comparison = dict(min_validation_sensitivity=min_sensitivity,
+                              operating_points=operating_points, matched_sensitivity=matched)
             (out / 'ensemble_cutoffs.json').write_text(json.dumps(comparison, indent=2))
             report += [
                 '### False positives at two validation-selected cutoffs', '',
@@ -433,6 +458,14 @@ def evaluate(args):
                     f"| {point['policy']} | {point['threshold']:.6g} | {val['recall']:.1%} "
                     f"| {test['fp']} | {test['fn']} | {test['recall']:.1%} |"
                 )
+            report += [
+                '', '### Ensemble and members at the same validation sensitivity floor', '',
+                '| Run | Validation sensitivity | Test false positives | Test missed melanomas | Test sensitivity |',
+                '| --- | ---: | ---: | ---: | ---: |',
+            ]
+            for point in matched:
+                val, test = point['validation'], point['test']
+                report.append(f"| {point['run']} | {val['recall']:.1%} | {test['fp']} | {test['fn']} | {test['recall']:.1%} |")
             report.append('')
 
     if summarize_seeds:

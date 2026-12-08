@@ -46,10 +46,11 @@ node --check website/models.js
 ## Local demo
 
 The presentation demo uses the epoch-9 ResNet18 checkpoint with a
-validation-selected cutoff of 0.861446. To reproduce the demo, package
-the epoch-9 `model.pt` into `services/inference/weights/resnet18/`
-and use its matching cutoff and held-out metrics in
-`services/inference/thresholds.json`.
+validation-selected cutoff of 0.861446. Package that checkpoint with
+`python scripts/package_demo_weights.py --resnet18 <model.pt>`.
+For other checkpoints, pass `--evaluation <evaluation-dir>` from the matching
+evaluation run. The service verifies the checkpoint hash before using its cutoff
+and metrics. Restart inference after repackaging weights.
 
 The published website’s baseline comparison describes the original two-epoch
 runs. The upload result shows an uncalibrated model score.

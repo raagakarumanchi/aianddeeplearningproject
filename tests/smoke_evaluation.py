@@ -79,4 +79,11 @@ with tempfile.TemporaryDirectory() as tmp:
                        constrained['threshold'])
     assert constrained['test']['fp'] == expected['fp']
     assert constrained['test']['fn'] == expected['fn']
-    print('Validation sensitivity floor and held-out error counts passed.')
+    matched = cutoffs['matched_sensitivity']
+    assert [point['run'] for point in matched] == [*(Path(run).name for run in members), 'seed-ensemble']
+    assert all(point['validation']['recall'] >= 0.8 for point in matched)
+    provenance = json.loads((ensemble_out/'checkpoint_metadata.json').read_text())
+    assert set(provenance) == {Path(run).name for run in members}
+    for run in members:
+        assert provenance[Path(run).name]['model_sha256'] == digest(Path(run)/'model.pt')
+    print('Matched validation sensitivity, held-out error counts, and checkpoint provenance passed.')

@@ -285,10 +285,32 @@ function restartFactCycle() {
 
 let demoModel = 'resnet18';
 let demoFile = null;
+let demoRevision = 0;
+
+function clearDemoResult() {
+  demoRevision += 1;
+  const metrics = document.getElementById('demo-metrics');
+  const status = document.getElementById('demo-status');
+  if (metrics) metrics.hidden = true;
+  if (status) status.textContent = demoFile ? 'Click Score image to run the demo.' : 'Choose an image to score.';
+}
+
+function selectDemoFile(file) {
+  demoFile = file;
+  clearDemoResult();
+  if (file) showDemoPreview(file);
+  else {
+    const preview = document.getElementById('demo-preview');
+    if (preview) preview.hidden = true;
+  }
+}
 
 function setDemoModel(name) {
   if (!architectures[name]) return;
-  demoModel = name;
+  if (demoModel !== name) {
+    demoModel = name;
+    clearDemoResult();
+  }
   for (const button of document.querySelectorAll('[data-demo-model]')) {
     button.setAttribute('aria-pressed', String(button.dataset.demoModel === name));
   }
@@ -344,6 +366,7 @@ async function runDemo(event) {
   if (status) status.textContent = 'Scoring with the course demo model…';
   if (run) run.disabled = true;
 
+  const revision = demoRevision;
   const body = new FormData();
   body.append('model', demoModel);
   body.append('image', demoFile, demoFile.name || 'upload.jpg');
@@ -351,12 +374,13 @@ async function runDemo(event) {
   try {
     const response = await fetch('/api/predict', { method: 'POST', body });
     const payload = await response.json();
+    if (revision !== demoRevision) return;
     if (!response.ok && !payload.status) {
       throw new Error(payload.detail || 'Demo request failed');
     }
     renderDemoResult(payload);
   } catch (error) {
-    if (status) {
+    if (status && revision === demoRevision) {
       status.textContent = error.message || 'Demo request failed. Is the inference service running?';
     }
   } finally {
@@ -373,8 +397,7 @@ function setupDemo() {
   setDemoModel(demoModel);
   form.addEventListener('submit', runDemo);
   input.addEventListener('change', () => {
-    demoFile = input.files && input.files[0] ? input.files[0] : null;
-    if (demoFile) showDemoPreview(demoFile);
+    selectDemoFile(input.files?.[0] || null);
   });
 
   if (drop) {
@@ -393,22 +416,23 @@ function setupDemo() {
     drop.addEventListener('drop', (event) => {
       const file = event.dataTransfer && event.dataTransfer.files[0];
       if (!file) return;
-      demoFile = file;
-      showDemoPreview(file);
+      selectDemoFile(file);
     });
   }
 
   for (const button of document.querySelectorAll('[data-sample]')) {
     button.addEventListener('click', async () => {
       const status = document.getElementById('demo-status');
+      const revision = ++demoRevision;
       try {
         const response = await fetch(button.dataset.sample);
+        if (!response.ok) throw new Error('Sample photo unavailable');
         const blob = await response.blob();
-        demoFile = new File([blob], 'melanoma-nci.jpg', { type: blob.type || 'image/jpeg' });
-        showDemoPreview(demoFile);
+        if (revision !== demoRevision) return;
+        selectDemoFile(new File([blob], 'melanoma-nci.jpg', { type: blob.type || 'image/jpeg' }));
         if (status) status.textContent = 'NCI sample loaded. Click Score image to run the demo.';
       } catch (error) {
-        if (status) status.textContent = 'Could not load the sample photo.';
+        if (status && revision === demoRevision) status.textContent = 'Could not load the sample photo.';
       }
     });
   }
