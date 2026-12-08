@@ -182,6 +182,12 @@ def metrics(y, p, threshold):
                 recall=recall_score(y, pred, zero_division=0), specificity=float(tn / (tn + fp)),
                 f1=f1_score(y, pred, zero_division=0), tn=int(tn), fp=int(fp), fn=int(fn), tp=int(tp))
 
+def validation_cutoff(y, p):
+    precision, recall, thresholds = precision_recall_curve(y, p)
+    f1 = 2 * precision[:-1] * recall[:-1] / np.maximum(precision[:-1] + recall[:-1], 1e-12)
+    return float(thresholds[np.argmax(f1)])
+
+
 def training_device():
     if torch.cuda.is_available():
         return torch.device('cuda')
@@ -254,9 +260,7 @@ def train(args):
             break
     model.load_state_dict(torch.load(out / 'model.pt', map_location=device, weights_only=True))
     y, p = predict(model, batches['val'], device)
-    precision, recall, thresholds = precision_recall_curve(y, p)
-    f1 = 2 * precision[:-1] * recall[:-1] / np.maximum(precision[:-1] + recall[:-1], 1e-12)
-    threshold = float(thresholds[np.argmax(f1)])
+    threshold = validation_cutoff(y, p)
     config = vars(args).copy()
     config.update(
         device=str(device), split_sha256=fingerprint, threshold=threshold, seed=seed,
@@ -289,6 +293,27 @@ def validate_seed_comparison(configs):
     return seeds
 
 
+def load_evaluation_model(run, config, device):
+    model = build_model(config['model'])
+    model.load_state_dict(torch.load(Path(run) / 'model.pt', map_location='cpu', weights_only=True))
+    return model.to(device)
+
+
+def export_test_predictions(frame, y, scores, threshold, name, out, axes):
+    predictions = frame.copy()
+    predictions['probability'] = scores
+    predictions['prediction'] = (scores >= threshold).astype(int)
+    predictions['error'] = predictions.prediction != predictions.target
+    predictions.to_csv(out / f'{name}_predictions.csv', index=False)
+    errors = predictions[predictions.error].copy()
+    errors['confidence'] = (errors.probability - threshold).abs()
+    errors.sort_values('confidence', ascending=False).to_csv(out / f'{name}_errors.csv', index=False)
+    fpr, tpr, _ = roc_curve(y, scores)
+    axes[0].plot(fpr, tpr, label=name)
+    precision, recall, _ = precision_recall_curve(y, scores)
+    axes[1].plot(recall, precision, label=name)
+
+
 @atomic_output
 def evaluate(args):
     validate_options(args)
@@ -297,12 +322,17 @@ def evaluate(args):
         raise ValueError('Provide at least one run directory')
     configs = [json.loads((Path(run) / 'config.json').read_text()) for run in args.runs]
     summarize_seeds = getattr(args, 'summarize_seeds', False)
-    seeds = validate_seed_comparison(configs) if summarize_seeds else []
+    ensemble = getattr(args, 'ensemble', False)
+    seeds = validate_seed_comparison(configs) if summarize_seeds or ensemble else []
     for run, c in zip(args.runs, configs):
         if c['split_sha256'] != fingerprint or digest(Path(run) / 'model.pt') != c['model_sha256']:
             raise ValueError('Mismatched split or checkpoint')
-    if len({Path(run).name for run in args.runs}) != len(args.runs):
+    run_names = [Path(run).name for run in args.runs]
+    if len(set(run_names)) != len(run_names):
         raise ValueError('Run directory names must be unique')
+    ensemble_name = 'seed-ensemble'
+    if ensemble and ensemble_name in run_names:
+        raise ValueError(f'{ensemble_name} is reserved for ensemble outputs')
     if len({c['size'] for c in configs}) != 1:
         raise ValueError('Models must use the same image size')
     out = Path(args.out)
@@ -316,12 +346,24 @@ def evaluate(args):
     import matplotlib.pyplot as plt
     fig, axes = plt.subplots(1, 2, figsize=(10, 4))
     device = training_device()
-    for run, c in zip(args.runs, configs):
-        args.size = c['size']; args.no_augment = True
-        model = build_model(c['model'])
-        model.load_state_dict(torch.load(Path(run) / 'model.pt', map_location='cpu', weights_only=True))
-        y, p = predict(model.to(device), loader(frame, args), device)
-        name = Path(run).name
+    args.size = configs[0]['size']
+    args.no_augment = True
+    if ensemble:
+        validation = pd.read_csv(Path(args.splits) / 'val.csv')
+        validation_batches = loader(validation, args)
+        validation_scores = [
+            predict(load_evaluation_model(run, config, device), validation_batches, device)[1]
+            for run, config in zip(args.runs, configs)
+        ]
+        ensemble_threshold = validation_cutoff(validation.target.to_numpy(),
+                                              np.mean(validation_scores, axis=0))
+    test_scores = []
+    test_batches = loader(frame, args)
+    for run, c, name in zip(args.runs, configs, run_names):
+        model = load_evaluation_model(run, c, device)
+        y, p = predict(model, test_batches, device)
+        if ensemble:
+            test_scores.append(p)
         history = pd.read_json(Path(run) / 'history.json')
         training_fig, training_axes = plt.subplots(1, 2, figsize=(9, 3))
         training_axes[0].plot(history.epoch, history.loss)
@@ -330,13 +372,12 @@ def evaluate(args):
         training_axes[1].set(title='Validation ROC-AUC', xlabel='Epoch')
         training_fig.tight_layout(); training_fig.savefig(out / f'{name}_training.png'); plt.close(training_fig)
         results.append(dict(run=name, model=c['model'], threshold=c['threshold'], **metrics(y, p, c['threshold'])))
-        predictions = frame.copy(); predictions['probability'] = p
-        predictions['prediction'] = (p >= c['threshold']).astype(int)
-        predictions['error'] = predictions.prediction != predictions.target
-        predictions.to_csv(out / f'{name}_predictions.csv', index=False)
-        predictions[predictions.error].assign(confidence=np.abs(p[predictions.error] - c['threshold'])).sort_values('confidence', ascending=False).to_csv(out / f'{name}_errors.csv', index=False)
-        fpr, tpr, _ = roc_curve(y, p); axes[0].plot(fpr, tpr, label=name)
-        precision, recall, _ = precision_recall_curve(y, p); axes[1].plot(recall, precision, label=name)
+        export_test_predictions(frame, y, p, c['threshold'], name, out, axes)
+    if ensemble:
+        scores = np.mean(test_scores, axis=0)
+        results.append(dict(run=ensemble_name, model=configs[0]['model'],
+                            threshold=ensemble_threshold, **metrics(y, scores, ensemble_threshold)))
+        export_test_predictions(frame, y, scores, ensemble_threshold, ensemble_name, out, axes)
     for ax, title, xlabel, ylabel in zip(axes, ['ROC', 'Precision–recall'], ['False positive rate', 'Recall'], ['Recall', 'Precision']):
         ax.set(title=title, xlabel=xlabel, ylabel=ylabel); ax.legend()
     fig.tight_layout(); fig.savefig(out / 'curves.png'); plt.close(fig)
@@ -350,8 +391,14 @@ def evaluate(args):
     for row in results:
         report += [f"## {row['run']}", '',
                    *[f'- {key}: {value}' for key, value in row.items()], '']
+    if ensemble:
+        report += [
+            '## Ensemble method', '',
+            f'Equal-weight mean of sigmoid scores from {", ".join(run_names)}.',
+            'Its own cutoff maximizes F1 on averaged validation scores.', '',
+        ]
     if summarize_seeds:
-        per_seed = pd.DataFrame(results).loc[:, list(SEED_SUMMARY_METRICS)]
+        per_seed = pd.DataFrame(results[:len(seeds)]).loc[:, list(SEED_SUMMARY_METRICS)]
         per_seed.insert(0, 'seed', seeds)
         per_seed.to_csv(out / 'per_seed.csv', index=False)
         summary = per_seed.loc[:, list(SEED_SUMMARY_METRICS)].agg(['mean', 'std']).T
@@ -409,6 +456,8 @@ def main():
                          help='Train three runs with distinct seeds under --out')
     evaluation = sub.add_parser('evaluate')
     evaluation.add_argument('--runs', nargs='+', required=True)
+    evaluation.add_argument('--ensemble', action='store_true',
+                            help='Evaluate the equal-weight ensemble of three runs')
     evaluation.add_argument('--summarize-seeds', action='store_true',
                             help='Report per-seed values, means, and sample standard deviations')
     for p in [training, evaluation]:
