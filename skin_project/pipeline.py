@@ -273,6 +273,22 @@ def train(args):
     predictions['probability'] = p
     predictions.to_csv(out / 'validation_predictions.csv', index=False)
 
+SEED_SUMMARY_METRICS = ('roc_auc', 'average_precision', 'recall', 'specificity')
+
+
+def validate_seed_comparison(configs):
+    seeds = [config.get('seed') for config in configs]
+    if len(seeds) != 3 or any(seed is None for seed in seeds) or len(set(seeds)) != 3:
+        raise ValueError('Seed summaries require exactly three runs with distinct recorded seeds')
+    recipe_fields = (
+        'model', 'epochs', 'patience', 'lr', 'size', 'checkpoint_metric',
+        'positive_weight_used', 'no_augment', 'batch_size', 'image_extension', 'device',
+    )
+    if any(len({config.get(field) for config in configs}) != 1 for field in recipe_fields):
+        raise ValueError('Seed summaries require the same model, training settings, and device')
+    return seeds
+
+
 @atomic_output
 def evaluate(args):
     validate_options(args)
@@ -280,6 +296,8 @@ def evaluate(args):
     if not args.runs:
         raise ValueError('Provide at least one run directory')
     configs = [json.loads((Path(run) / 'config.json').read_text()) for run in args.runs]
+    summarize_seeds = getattr(args, 'summarize_seeds', False)
+    seeds = validate_seed_comparison(configs) if summarize_seeds else []
     for run, c in zip(args.runs, configs):
         if c['split_sha256'] != fingerprint or digest(Path(run) / 'model.pt') != c['model_sha256']:
             raise ValueError('Mismatched split or checkpoint')
@@ -332,8 +350,21 @@ def evaluate(args):
     for row in results:
         report += [f"## {row['run']}", '',
                    *[f'- {key}: {value}' for key, value in row.items()], '']
+    if summarize_seeds:
+        per_seed = pd.DataFrame(results).loc[:, list(SEED_SUMMARY_METRICS)]
+        per_seed.insert(0, 'seed', seeds)
+        per_seed.to_csv(out / 'per_seed.csv', index=False)
+        summary = per_seed.loc[:, list(SEED_SUMMARY_METRICS)].agg(['mean', 'std']).T
+        summary.to_csv(out / 'seed_summary.csv', index_label='metric')
+        report += ['## Variation across training seeds', '',
+                   f'Seeds: {", ".join(map(str, seeds))}.',
+                   'Sample standard deviations use the same held-out patients for every seed.', '',
+                   '| Metric | Mean | Sample SD |', '| --- | ---: | ---: |']
+        for metric, row in summary.iterrows():
+            report.append(f"| {metric} | {row['mean']:.4f} | {row['std']:.4f} |")
+        report.append('')
     report += ['## Interpretation limits', '',
-               'One split and seed do not establish statistical superiority. Review exported errors and source images before drawing conclusions. Scores are uncalibrated; this is educational research, not clinical validation.']
+               'Results on one split do not establish statistical superiority. Review exported errors and source images before drawing conclusions. Scores are uncalibrated; this is educational research, not clinical validation.']
     (out / 'report.md').write_text('\n'.join(report))
 
 def validate_seed(seed):
@@ -376,7 +407,10 @@ def main():
                          help='Training seed for a single run (default: %(default)s)')
     seeding.add_argument('--seeds', nargs=3, type=int, metavar='SEED',
                          help='Train three runs with distinct seeds under --out')
-    evaluation = sub.add_parser('evaluate'); evaluation.add_argument('--runs', nargs='+', required=True)
+    evaluation = sub.add_parser('evaluate')
+    evaluation.add_argument('--runs', nargs='+', required=True)
+    evaluation.add_argument('--summarize-seeds', action='store_true',
+                            help='Report per-seed values, means, and sample standard deviations')
     for p in [training, evaluation]:
         p.add_argument('--splits', default='results/splits'); p.add_argument('--images', default='data/jpeg/train')
         p.add_argument('--image-extension', choices=['jpg', 'png'], default='jpg')
