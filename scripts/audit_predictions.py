@@ -101,7 +101,9 @@ def bootstrap_metrics(test, scores, cutoffs, replicates, seed):
     return np.array(draws)
 
 
-def summarize(test, scores, cutoffs, replicates, seed):
+def summarize(test, scores, cutoffs, replicates, seed, candidate=None):
+    if candidate is not None and (candidate not in scores or len(scores) < 2):
+        raise ValueError("Candidate comparisons require a named run and at least one reference")
     target = test.target.to_numpy()
     prevalence = float(target.mean())
     draws = bootstrap_metrics(test, scores, cutoffs, replicates, seed)
@@ -142,6 +144,25 @@ def summarize(test, scores, cutoffs, replicates, seed):
                 "95_percent_interval": np.percentile(gap, [2.5, 97.5]).tolist(),
             })
 
+    candidate_differences = []
+    if candidate is not None:
+        candidate_index = names.index(candidate)
+        candidate_point = metrics[candidate] | metrics[candidate]["operating_point"]
+        for index, name in enumerate(names):
+            if name == candidate:
+                continue
+            reference_point = metrics[name] | metrics[name]["operating_point"]
+            gaps = draws[:, candidate_index] - draws[:, index]
+            intervals = np.percentile(gaps, [2.5, 97.5], axis=0).T.tolist()
+            for metric, interval in zip(metric_names + operating_names, intervals):
+                candidate_differences.append({
+                    "run": candidate,
+                    "reference": name,
+                    "metric": metric,
+                    "difference": candidate_point[metric] - reference_point[metric],
+                    "95_percent_interval": interval,
+                })
+
     subgroups = []
     for field in ("sex", "anatom_site_general_challenge"):
         if field not in test:
@@ -167,7 +188,7 @@ def summarize(test, scores, cutoffs, replicates, seed):
                     "specificity": 1 - false_positives / negatives if negatives else None,
                 })
 
-    return {
+    report = {
         "images": len(test),
         "patients": int(test.patient_id.nunique()),
         "positive_images": int(target.sum()),
@@ -178,6 +199,9 @@ def summarize(test, scores, cutoffs, replicates, seed):
         "paired_ranking_differences": differences,
         "subgroups": subgroups,
     }
+    if candidate is not None:
+        report["paired_candidate_differences"] = candidate_differences
+    return report
 
 
 def plot_reliability(models, path):
@@ -210,11 +234,12 @@ def main():
     parser.add_argument("--bootstrap", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--reliability-plot", type=Path, help="Save a reliability figure")
+    parser.add_argument("--candidate", help="Compare this run with every other run")
     args = parser.parse_args()
     if args.bootstrap < 2 or args.seed < 0:
         parser.error("--bootstrap must be at least 2 and --seed must be nonnegative")
     test, scores, cutoffs = load_scores(args.splits, args.evaluation)
-    result = summarize(test, scores, cutoffs, args.bootstrap, args.seed)
+    result = summarize(test, scores, cutoffs, args.bootstrap, args.seed, candidate=args.candidate)
     if args.reliability_plot:
         plot_reliability(result["models"], args.reliability_plot)
     print(json.dumps(result, indent=2, allow_nan=False))

@@ -73,6 +73,24 @@ class PredictionAuditTests(unittest.TestCase):
         self.assertEqual(missing["sensitivity"], 1.0)
         self.assertIsNone(missing["specificity"])
 
+    def test_candidate_differences_use_candidate_minus_each_reference(self):
+        test, scores, cutoffs = load_scores(self.root, self.root)
+        scores["candidate"] = 1 - scores["baseline"]
+        cutoffs["candidate"] = 0.5
+        scores["copy"] = scores["baseline"].copy()
+        cutoffs["copy"] = cutoffs["baseline"]
+        report = summarize(test, scores, cutoffs, replicates=20, seed=42,
+                           candidate="candidate")
+
+        rows = report["paired_candidate_differences"]
+        self.assertEqual(len(rows), 8)
+        self.assertEqual({row["reference"] for row in rows}, {"baseline", "copy"})
+        self.assertTrue(all(row["run"] == "candidate" for row in rows))
+        auc = next(row for row in rows if row["metric"] == "roc_auc")
+        self.assertEqual(auc["difference"], -1.0)
+        specificity = next(row for row in rows if row["metric"] == "specificity")
+        self.assertEqual(specificity["95_percent_interval"], [-1.0, -1.0])
+
     def test_reliability_bins_include_endpoints(self):
         bins = reliability_bins(np.array([0, 1, 1]), np.array([0.0, 0.1, 1.0]))
         self.assertEqual([row["lower"] for row in bins], [0.0, 0.1, 0.9])

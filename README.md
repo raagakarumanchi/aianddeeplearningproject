@@ -170,9 +170,11 @@ python -m skin_project.pipeline train --model resnet18 --epochs 2 \
 python -m skin_project.pipeline evaluate \
   --runs results/resnet18-short/resnet18-short-seed-{42,43,44} \
   --summarize-seeds --ensemble --out results/resnet18-short-evaluation
+python scripts/audit_predictions.py --evaluation results/resnet18-short-evaluation \
+  --candidate seed-ensemble > results/resnet18-short-evaluation/ensemble-audit.json
 ```
 
-For the longer recipe, use `--epochs 10 --patience 5 --checkpoint-metric val_average_precision` with a new output directory. Each seed gets its own validation-selected checkpoint and cutoff. The split manifest stays fixed. The optional `--ensemble` averages the three runs’ sigmoid scores, selects an ensemble cutoff by validation F1, and adds the ensemble to the held-out comparison alongside its members. This option also needs the validation images. Evaluation writes `per_seed.csv` and `seed_summary.csv` with ROC-AUC, average precision, recall, and specificity. A single run defaults to seed 42 and accepts `--seed` for an explicit override. If a later seed fails, rerun that seed with `--seed` and its missing output directory to preserve completed runs.
+For the longer recipe, use `--epochs 10 --patience 5 --checkpoint-metric val_average_precision` with a new output directory. Each seed gets its own validation-selected checkpoint and cutoff. The split manifest stays fixed. The optional `--ensemble` averages the three runs’ sigmoid scores, selects an ensemble cutoff by validation F1, and adds the ensemble to the held-out comparison alongside its members. This option also needs the validation images. The audit reports paired patient-bootstrap intervals for the ensemble minus each individual run. Evaluation writes `per_seed.csv` and `seed_summary.csv` with ROC-AUC, average precision, recall, and specificity. A single run defaults to seed 42 and accepts `--seed` for an explicit override. If a later seed fails, rerun that seed with `--seed` and its missing output directory to preserve completed runs.
 
 
 Pass `--images <cache-dir> --image-extension png` if using pre-resized 224x224 PNG caches.
