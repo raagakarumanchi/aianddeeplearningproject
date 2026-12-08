@@ -160,6 +160,8 @@ python -m skin_project.pipeline evaluate \
   --runs results/rerun-cnn results/rerun-resnet18-long --out results/rerun-evaluation
 ```
 
+Evaluation accepts a single run directory or multiple directories, including runs of the same architecture. Each directory must have a distinct basename. Use a fresh output directory for each evaluation.
+
 Pass `--images <cache-dir> --image-extension png` if using pre-resized 224x224 PNG caches.
 
 </details>

@@ -61,6 +61,10 @@ class PredictionAuditTests(unittest.TestCase):
 
         for difference in report["paired_ranking_differences"]:
             self.assertEqual(difference["95_percent_interval"], [0.0, 0.0])
+        point = report["models"]["baseline"]["operating_point"]
+        self.assertEqual(point["sensitivity"], 1.0)
+        self.assertEqual(point["specificity"], 1.0)
+        self.assertEqual(point["95_percent_intervals"]["sensitivity"], [1.0, 1.0])
         missing = next(
             row for row in report["subgroups"]
             if row["group"] == "missing" and row["run"] == "baseline"
