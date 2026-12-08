@@ -18,6 +18,11 @@ def main():
     parser.add_argument("--cnn", type=Path, help="Path to CNN model.pt")
     parser.add_argument("--resnet18", type=Path, help="Path to ResNet18 model.pt")
     parser.add_argument("--evaluation", type=Path, help="Evaluation directory with checkpoint_metadata.json")
+    parser.add_argument(
+        "--calibration-summary",
+        type=Path,
+        help="Optional calibration_summary.json to attach validation-fitted Platt parameters",
+    )
     args = parser.parse_args()
     if not args.cnn and not args.resnet18:
         raise SystemExit("Provide --cnn and/or --resnet18 paths to model.pt")
@@ -41,12 +46,21 @@ def main():
         ]
         if not matches:
             raise SystemExit(f"No matching evaluation metadata for {source}. Pass --evaluation for that checkpoint.")
+        metadata = dict(matches[0])
+        if args.calibration_summary:
+            cal = json.loads(args.calibration_summary.read_text())
+            platt = cal.get("calibrator_parameters", {}).get("platt")
+            if isinstance(platt, dict) and "slope" in platt and "intercept" in platt:
+                metadata["platt"] = {
+                    "slope": float(platt["slope"]),
+                    "intercept": float(platt["intercept"]),
+                }
         target = DEST / name / "model.pt"
         target.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=target.parent) as temporary:
             staged = Path(temporary)
             (staged / "model.pt").write_bytes(checkpoint)
-            (staged / "checkpoint.json").write_text(json.dumps(matches[0], indent=2))
+            (staged / "checkpoint.json").write_text(json.dumps(metadata, indent=2))
             (staged / "model.pt").replace(target)
             (staged / "checkpoint.json").replace(target.with_name("checkpoint.json"))
         print(f"Packaged {name} -> {target}")

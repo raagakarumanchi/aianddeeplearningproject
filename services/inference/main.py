@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import math
 from functools import lru_cache
 from pathlib import Path
 
@@ -140,7 +141,14 @@ async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
 
     threshold = float(metadata["threshold"])
     above = probability >= threshold
-    return {
+    platt = metadata.get("platt")
+    calibrated_probability = None
+    if isinstance(platt, dict) and "slope" in platt and "intercept" in platt:
+        clipped = min(max(probability, 1e-6), 1.0 - 1e-6)
+        logit_p = math.log(clipped / (1.0 - clipped))
+        z = float(platt["slope"]) * logit_p + float(platt["intercept"])
+        calibrated_probability = round(1.0 / (1.0 + math.exp(-max(min(z, 60.0), -60.0))), 6)
+    response = {
         "status": "ok",
         "model": name,
         "probability": round(probability, 6),
@@ -157,3 +165,10 @@ async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
         },
         "disclaimer": DISCLAIMER,
     }
+    if calibrated_probability is not None:
+        response["calibrated_probability"] = calibrated_probability
+        response["calibration_note"] = (
+            "Validation-fitted Platt scaling estimate for educational comparison only; "
+            "not clinically calibrated."
+        )
+    return response
