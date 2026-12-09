@@ -131,7 +131,7 @@ vercel dev --local
 python3 -m http.server 8000 --directory website
 ```
 
-Open [http://localhost:8000](http://localhost:8000) (or the Vercel dev URL) in your browser. To enable live uploads locally, place the epoch-9 ResNet18 `model.pt` weights in `services/inference/weights/resnet18/` (see [website/README.md](website/README.md)).
+Open [http://localhost:8000](http://localhost:8000) (or the Vercel dev URL) in your browser. Both demo checkpoints are bundled. See [website/README.md](website/README.md) for the local upload demo setup.
 
 <details>
 <summary>Reproduce model training and evaluation</summary>
@@ -142,7 +142,11 @@ Download the **SIIM-ISIC 2020 training JPEGs** from the [ISIC Challenge data pag
 export PYTORCH_ENABLE_MPS_FALLBACK=1
 python -m skin_project.pipeline train --model resnet18 --epochs 10 --patience 5 \
   --checkpoint-metric val_average_precision --out results/rerun-resnet18-long
-python -m skin_project.pipeline evaluate --runs results/rerun-resnet18-long --out results/rerun-evaluation
+python -m skin_project.pipeline train --model cnn --epochs 10 --patience 10 \
+  --checkpoint-metric val_average_precision --out results/rerun-cnn
+python -m skin_project.pipeline evaluate \
+  --runs results/rerun-cnn results/rerun-resnet18-long \
+  --out results/rerun-evaluation
 ```
 
 Pass `--images <cache-dir> --image-extension png` if using pre-resized 224x224 PNG caches.
