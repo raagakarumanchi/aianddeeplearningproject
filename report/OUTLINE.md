@@ -1,6 +1,6 @@
 # Report and presentation evidence checklist
 
-Status: implementation prepared; training, final evaluation and scientific conclusions pending images and compute.
+Status: training, held-out SIIM–ISIC 2020 evaluation, patient-clustered bootstrap audit (`results/splits/evaluation/audit.json`), external ISIC 2019 evaluation (`results/splits/isic-2019-external-evaluation/report.md`), and real-world spot check (`results/splits/real-world-spot-check/report.md`) completed. Final 2-page PDF (`group_topic_2page_report.pdf`) due December 13, 2026.
 
 1. Motivation and question: Does ImageNet transfer learning improve held-out melanoma detection over the custom CNN under the specified recipe?
 2. Dataset: cite SIIM–ISIC 2020 and its license; describe patients, images, prevalence and available metadata. Explain competition label scope.

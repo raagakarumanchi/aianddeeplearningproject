@@ -6,7 +6,7 @@
 
 Open-source deep learning project for melanoma classification on dermoscopic images, built for STAT UN3108 (Applied Deep Learning and AI) at Columbia University.
 
-[Live Demo](https://your-deployment-url.vercel.app) · [Demo Video](#) · [Results](#key-results) · [Getting Started](#getting-started) · [Team](#team--responsibilities) · [License](#license)
+[Live Demo](https://aianddeeplearningproject.vercel.app/) · [Results](#key-results) · [Statistical Audit](#statistical-audit--calibration) · [Getting Started](#getting-started) · [Team](#team--responsibilities) · [License](LICENSE)
 
 </div>
 
@@ -60,6 +60,34 @@ All six checkpoints were evaluated on the same held-out **SIIM-ISIC 2020** test 
 
 Full evaluation reports, CSVs, and training plots are saved under [`results/splits/`](results/splits/).
 
+### Statistical Audit & Calibration
+
+To quantify uncertainty without patient leakage, [`scripts/audit_predictions.py`](scripts/audit_predictions.py) runs **1,000 patient-clustered bootstrap replicates** (`seed = 42`) across the 412 held-out patients (6,623 images, 116 melanomas, 1.75% prevalence) in the baseline comparison (`results/splits/evaluation/audit.json`):
+
+| Model (2-epoch baseline) | ROC-AUC (95% CI) | Average Precision (95% CI) | Brier Score | ECE |
+| :--- | :---: | :---: | :---: | :---: |
+| Custom CNN | 0.724 `[0.675, 0.772]` | 0.036 `[0.027, 0.062]` | 0.173 | 0.371 |
+| **ResNet18** | **0.858** `[0.821, 0.892]` | **0.121** `[0.080, 0.182]` | 0.239 | 0.343 |
+| **Paired gain (ResNet18 − CNN)** | **+0.135** `[+0.093, +0.179]` | **+0.085** `[+0.042, +0.140]` | — | — |
+
+- **Statistically significant transfer-learning gain:** ResNet18 improves held-out ROC-AUC by **+0.135** (`95% CI [+0.093, +0.179]`) and Average Precision by **+0.085** (`95% CI [+0.042, +0.140]`) over the custom CNN on identical patient-clustered resamples.
+- **Quantitative calibration check:** Both models have high Expected Calibration Error (ECE 0.371 and 0.343) and Brier scores far above the prevalence-only baseline (`0.0172`), confirming that class-weighted BCE outputs should be treated as ranking scores rather than calibrated clinical probabilities.
+
+<div align="center">
+  <img src="results/splits/evaluation/reliability.png" alt="Reliability and score-bin distribution" width="85%"><br>
+  <sub>Reliability diagram and score-bin counts on the held-out SIIM-ISIC 2020 test set (<code>results/splits/evaluation/reliability.png</code>)</sub>
+</div>
+
+### Summary of Experimental Iterations
+
+| Iteration | Focus | Key Finding |
+| :--- | :--- | :--- |
+| 1. Baseline & leakage control | Frozen patient-disjoint splits + 2-epoch CNN vs. ResNet18 | Pretrained ResNet18 outperforms custom CNN (+0.135 ROC-AUC, +0.085 AP, 95% CIs exclude 0) |
+| 2. Longer training & AP selection | 10-epoch runs with `val_average_precision` checkpointing | ResNet18 improves to **0.872 ROC-AUC / 0.162 AP** (50/116 melanomas at 303 FP) |
+| 3. Class-weight ablation | Reduced melanoma positive weight (`55.5 → 7.45`) | Cuts false positives (`303 → 68`) at the cost of sensitivity (`50 → 12` detected) |
+| 4. Architecture comparison | Added ImageNet-pretrained **EfficientNet-B0** (10 epochs) | Matches ResNet18 ROC-AUC (**0.871**) with highest sensitivity (**53/116**) and fewer FPs (259) |
+| 5. External & real-world stress test | Zero-shot evaluation on **ISIC 2019** (6,191 images) + real-world photo spot check | Pretrained backbones generalize better (0.705–0.760 ROC-AUC vs. 0.591–0.657 for CNN), while highlighting domain shift |
+
 ### Bundled demo models
 
 | Model | Checkpoint | Validation-selected cutoff | 2020 test ROC-AUC | 2020 test average precision |
@@ -99,15 +127,17 @@ flowchart LR
 .
 ├── data/                       # SIIM-ISIC 2020 metadata (train.csv)
 ├── experiments/image_baseline/ # Early standalone prototyping suite and tests
-├── report/                     # Presentation and evidence checklist (OUTLINE.md)
-├── results/splits/             # Frozen patient-disjoint splits, evaluation CSVs, plots, and reports
-├── scripts/                    # Website sync checker and demo weight packager
+├── poster/                     # Final presentation slides / poster PDF
+├── report/                     # Two-page report PDF and evidence checklist (OUTLINE.md)
+├── results/splits/             # Frozen patient-disjoint splits, evaluation CSVs, audit JSON, plots, and reports
+├── scripts/                    # Prediction audit, website sync checker, and demo weight packager
 ├── services/
 │   ├── evaluation/             # FastAPI service serving aggregate baseline metrics
 │   └── inference/              # FastAPI PyTorch inference service and threshold config
 ├── skin_project/               # Core reproducible training and evaluation pipeline
 ├── tests/                      # Unit tests and end-to-end smoke evaluation
 ├── website/                    # Lesion Lab interactive research site and assets
+├── LICENSE                     # MIT License
 ├── requirements.txt            # Python dependencies
 └── vercel.json                 # Multi-service Vercel deployment configuration
 ```
@@ -134,6 +164,8 @@ Run the test suite to verify your environment:
 python -m unittest discover -s tests -v
 PYTHONPATH=. python tests/smoke_evaluation.py
 python3 scripts/check_website.py
+python3 scripts/audit_predictions.py --bootstrap 1000 --seed 42 --candidate resnet18 \
+  --reliability-plot results/splits/evaluation/reliability.png > results/splits/evaluation/audit.json
 ```
 
 ### 2. Run the website locally
