@@ -319,6 +319,20 @@ def evaluate(args):
     fig.tight_layout(); fig.savefig(out / 'curves.png'); plt.close(fig)
     pd.DataFrame(results).to_csv(out / 'comparison.csv', index=False)
     (out / 'comparison.json').write_text(json.dumps(results, indent=2))
+    checkpoint_metadata = {
+        row['run']: {
+            'model': row['model'],
+            'model_sha256': config['model_sha256'],
+            'size': config['size'],
+            'threshold': row['threshold'],
+            'roc_auc': row['roc_auc'],
+            'average_precision': row['average_precision'],
+        }
+        for row, config in zip(results, configs)
+    }
+    (out / 'checkpoint_metadata.json').write_text(
+        json.dumps(checkpoint_metadata, indent=2)
+    )
     report = ['# Held-out test evaluation', '',
               f'Test images: {len(frame)}; melanoma cases: {int(frame.target.sum())}.',
               f'Always-negative accuracy: {1 - frame.target.mean():.4f}; recall: 0.',
