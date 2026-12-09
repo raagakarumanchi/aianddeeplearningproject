@@ -2,11 +2,17 @@
   "cnn": {
     "threshold": 0.4061184823513031,
     "roc_auc": 0.7236676152472404,
-    "average_precision": 0.03607419920751656
+    "average_precision": 0.03607419920751656,
+    "model": "cnn",
+    "size": 224,
+    "model_sha256": "e577845e86ff8b4693f84a3f0b17324c2848c50781c80b878867f2a45bfc75b9"
   },
   "resnet18": {
-  "threshold": 0.8614460229873657,
-  "roc_auc": 0.8716673820765966,
-  "average_precision": 0.16218438046571546
-}
+    "threshold": 0.8614460229873657,
+    "roc_auc": 0.8716673820765966,
+    "average_precision": 0.16218438046571546,
+    "model": "resnet18",
+    "size": 224,
+    "model_sha256": "6b47251310859432d021b652ea9bde0363d009ee67ba27cb43f4b74c7b1b2acb"
+  }
 }
