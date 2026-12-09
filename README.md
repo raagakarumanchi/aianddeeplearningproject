@@ -60,6 +60,21 @@ All six checkpoints were evaluated on the same held-out **SIIM-ISIC 2020** test 
 
 Full evaluation reports, CSVs, and training plots are saved under [`results/splits/`](results/splits/).
 
+### Bundled demo models
+
+| Model | Checkpoint | Validation-selected cutoff | 2020 test ROC-AUC | 2020 test average precision |
+| --- | --- | ---: | ---: | ---: |
+| Custom CNN | Original two-epoch run | 0.406118 | 0.724 | 0.036 |
+| ResNet18 | Epoch 9 of the longer training run | 0.861446 | 0.872 | 0.162 |
+
+The local upload demo uses these two checkpoints. The website’s baseline
+comparison shows the original two-epoch CNN and ResNet18 runs. The upload
+demo displays an uncalibrated model score and compares it with the cutoff
+selected on validation data.
+
+See [local demo setup](website/README.md#local-demo-checkpoint) for startup
+instructions.
+
 ---
 
 ## Architecture & Repository Structure
@@ -134,7 +149,7 @@ python3 -m http.server 8000 --directory website
 Open [http://localhost:8000](http://localhost:8000) (or the Vercel dev URL) in your browser. Both demo checkpoints are bundled. See [website/README.md](website/README.md) for the local upload demo setup.
 
 <details>
-<summary>Reproduce model training and evaluation</summary>
+<summary>Reproduce the longer CNN and ResNet18 experiments</summary>
 
 Download the **SIIM-ISIC 2020 training JPEGs** from the [ISIC Challenge data page](https://challenge.isic-archive.com/data/#2020) into `data/jpeg/train/<image_name>.jpg`, then run:
 
