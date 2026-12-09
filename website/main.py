@@ -69,7 +69,7 @@ async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
                 status_code=upstream.status,
                 media_type=upstream.headers.get("Content-Type", "application/json"),
             )
-        except HTTPError as error:
+    except HTTPError as error:
         with error:
             try:
                 payload = json.loads(error.read())
