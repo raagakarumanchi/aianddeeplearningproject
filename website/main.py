@@ -1,14 +1,16 @@
 """Serve the Lesion Lab website and course-demo API proxies."""
 from __future__ import annotations
+import json
 import os
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 
 ROOT = Path(__file__).resolve().parent
+MAX_BYTES = 8 * 1024 * 1024
 ASSETS = {"foundation.css", "logo.png", "models.js", "robots.txt", "styles.css"}
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -41,7 +43,10 @@ async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
     if not base_url:
         raise HTTPException(status_code=503, detail="Inference service is unavailable.")
 
-    payload = await image.read()
+    payload = await image.read(MAX_BYTES + 1)
+    if len(payload) > MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Image must be 8MB or smaller")
+
     boundary = "----LesionLabBoundary7MA4YWxkTrZu0gW"
     body = (
         (
@@ -68,7 +73,23 @@ async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
                 status_code=upstream.status,
                 media_type=upstream.headers.get("Content-Type", "application/json"),
             )
+    except HTTPError as error:
+        with error:
+            try:
+                payload = json.loads(error.read())
+            except ValueError:
+                payload = None
+
+        if isinstance(payload, dict):
+            return JSONResponse(content=payload, status_code=error.code)
+        raise HTTPException(
+            status_code=error.code, detail="Inference service returned an error."
+        ) from error
+    except TimeoutError as error:
+        raise HTTPException(status_code=504, detail="Inference service timed out.") from error
     except URLError as error:
+        if isinstance(error.reason, TimeoutError):
+            raise HTTPException(status_code=504, detail="Inference service timed out.") from error
         raise HTTPException(status_code=502, detail="Inference service request failed.") from error
 
 

@@ -45,11 +45,28 @@ node --check website/models.js
 
 ## Local demo checkpoint
 
-The presentation demo uses the epoch-9 ResNet18 checkpoint with a
-validation-selected cutoff of 0.861446. To reproduce the demo, package
-the epoch-9 `model.pt` into `services/inference/weights/resnet18/`
-and use its matching cutoff and held-out metrics in
+The repository bundles the Custom CNN and epoch-9 ResNet18 checkpoints.
+Their matching cutoffs and held-out metrics are in
 `services/inference/thresholds.json`.
+
+Install the local demo dependencies from the repository root in your project environment.
+
+```sh
+python -m pip install -r website/requirements.txt -r services/inference/requirements.txt uvicorn
+```
+
+Then run each of these commands from the repository root in a separate terminal.
+
+```sh
+python -m uvicorn services.inference.main:app --host 127.0.0.1 --port 8001
+```
+
+```sh
+INFERENCE_URL=http://127.0.0.1:8001 \
+  python -m uvicorn website.main:app --host 127.0.0.1 --port 8000
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) to try both models.
 
 The published website’s baseline comparison still describes the original
 two-epoch runs.
