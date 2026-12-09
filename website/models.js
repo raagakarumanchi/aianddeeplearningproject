@@ -531,10 +531,81 @@ function setupDeferralExplorer() {
   render();
 }
 
+function setupProtoShell() {
+  // 1. Dark / Light theme toggle (defaults to Proto dark mode)
+  const applyTheme = (mode) => {
+    document.documentElement.classList.toggle('light', mode === 'light');
+    for (const btn of document.querySelectorAll('[data-theme-set]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.themeSet === mode));
+    }
+    try {
+      localStorage.setItem('lesion-lab-theme', mode);
+    } catch (_) {}
+  };
+
+  let savedTheme = 'dark';
+  try {
+    const stored = localStorage.getItem('lesion-lab-theme');
+    if (stored === 'light' || stored === 'dark') savedTheme = stored;
+  } catch (_) {}
+  applyTheme(savedTheme);
+
+  for (const btn of document.querySelectorAll('[data-theme-set]')) {
+    btn.addEventListener('click', () => applyTheme(btn.dataset.themeSet));
+  }
+
+  // 2. Sidebar live filter + Cmd/Ctrl+K shortcut
+  const filterInput = document.getElementById('sidebar-filter');
+  const sidebarLinks = Array.from(document.querySelectorAll('.sidebar-link'));
+  if (filterInput) {
+    filterInput.addEventListener('input', () => {
+      const q = filterInput.value.trim().toLowerCase();
+      for (const link of sidebarLinks) {
+        const match = !q || link.textContent.toLowerCase().includes(q);
+        link.classList.toggle('is-hidden', !match);
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        filterInput.focus();
+        filterInput.select();
+      }
+    });
+  }
+
+  // 3. Scroll-spy for left sidebar and right "On this page" TOC
+  const spyTargets = Array.from(document.querySelectorAll('[data-toc-link]'))
+    .map((el) => document.getElementById(el.dataset.tocLink))
+    .filter(Boolean);
+  if (spyTargets.length && 'IntersectionObserver' in window) {
+    const setActive = (id) => {
+      for (const a of document.querySelectorAll('[data-toc-link]')) {
+        a.classList.toggle('is-active', a.dataset.tocLink === id);
+      }
+      for (const a of document.querySelectorAll('[data-spy-link]')) {
+        a.classList.toggle('is-active', a.dataset.spyLink === id);
+      }
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting);
+        if (visible.length) {
+          visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          setActive(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-80px 0px -65% 0px', threshold: 0 }
+    );
+    for (const section of spyTargets) observer.observe(section);
+  }
+}
+
 buildDotGrids();
 setupInteractions();
 setupDemo();
 setupDeferralExplorer();
+setupProtoShell();
 setupParallax();
 observeCounts();
 setModel(activeModel);

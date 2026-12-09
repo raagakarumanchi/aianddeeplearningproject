@@ -1297,6 +1297,649 @@ figcaption {
   }
 }
 
+/* ==========================================================================
+   Proto Docs (proto.evodesign.org) Obsidian-Teal Scientific Theme
+   ========================================================================== */
+
+:root {
+  --proto-shell: #01090b;
+  --proto-canvas: #0d1113;
+  --proto-surface: #101a1b;
+  --proto-surface-2: #162426;
+  --proto-surface-3: #1d2c2f;
+  --proto-border: #233336;
+  --proto-border-strong: #344649;
+  --proto-ink: #f9fcfc;
+  --proto-body: #ced9d7;
+  --proto-mute: #88a0a3;
+  --proto-dim: #667c80;
+  --proto-accent: #4fc3cd;
+  --proto-accent-soft: #8ebec3;
+  --proto-brand: #046e7a;
+  --proto-green: #4caf50;
+
+  /* Map legacy variables so existing sections inherit Proto dark mode */
+  --void: var(--proto-shell);
+  --void-2: var(--proto-surface);
+  --paper: var(--proto-canvas);
+  --panel: var(--proto-surface);
+  --ink: var(--proto-ink);
+  --mute: var(--proto-mute);
+  --dim: var(--proto-dim);
+  --line: var(--proto-border);
+  --line-night: var(--proto-border);
+  --accent: var(--proto-accent);
+  --accent-strong: var(--proto-accent);
+  --sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --serif: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  --radius: 0.375rem;
+}
+
+html.light {
+  --proto-shell: #f1f6f6;
+  --proto-canvas: #ffffff;
+  --proto-surface: #f9fcfc;
+  --proto-surface-2: #eef5f4;
+  --proto-surface-3: #e2eceb;
+  --proto-border: #dee9e8;
+  --proto-border-strong: #c0ccce;
+  --proto-ink: #101a1b;
+  --proto-body: #344649;
+  --proto-mute: #506467;
+  --proto-dim: #768b8e;
+  --proto-accent: #046e7a;
+  --proto-accent-soft: #046e7a;
+}
+
+body {
+  background: var(--proto-shell);
+  color: var(--proto-body);
+  font: 400 0.96rem/1.68 var(--sans);
+  letter-spacing: -0.01em;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--sans);
+  color: var(--proto-ink);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* Top bar */
+.chrome {
+  background: var(--proto-shell);
+  backdrop-filter: none;
+  border-bottom: 1px solid var(--proto-border);
+}
+
+.top {
+  width: 100%;
+  max-width: 1480px;
+  height: 64px;
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mark {
+  color: var(--proto-ink);
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.top nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+  margin-right: 0.75rem;
+}
+
+.top nav a {
+  padding: 0.35rem 0.65rem;
+  border-radius: 0.25rem;
+  color: var(--proto-mute);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.top nav a:hover {
+  color: var(--proto-ink);
+  background: var(--proto-surface-2);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-outline,
+.btn-teal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 0 0.85rem;
+  border-radius: 0.375rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.btn-outline {
+  border: 1px solid var(--proto-border-strong);
+  color: var(--proto-ink);
+  background: transparent;
+}
+
+.btn-outline:hover {
+  border-color: var(--proto-accent);
+}
+
+.btn-teal {
+  border: 1px solid var(--proto-border-strong);
+  background: var(--proto-surface-3);
+  color: var(--proto-ink);
+}
+
+.btn-teal:hover {
+  background: var(--proto-brand);
+  border-color: var(--proto-brand);
+  color: #ffffff;
+}
+
+/* 3-column Proto Docs shell */
+.proto-shell {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  max-width: 1480px;
+  margin: 0 auto;
+  min-height: calc(100vh - 64px);
+}
+
+.proto-sidebar {
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+  padding: 1rem 0.9rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  background: var(--proto-shell);
+}
+
+.sidebar-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 2.6rem 0 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--proto-border-strong);
+  background: var(--proto-canvas);
+  color: var(--proto-ink);
+  font: 400 0.84rem var(--sans);
+}
+
+.sidebar-search input::placeholder {
+  color: var(--proto-dim);
+}
+
+.sidebar-search input:focus {
+  outline: none;
+  border-color: var(--proto-accent);
+}
+
+.sidebar-search kbd {
+  position: absolute;
+  right: 0.45rem;
+  padding: 0.12rem 0.35rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--proto-border-strong);
+  background: var(--proto-surface-2);
+  color: var(--proto-mute);
+  font: 500 0.7rem var(--mono);
+  pointer-events: none;
+}
+
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.sidebar-heading {
+  margin: 0 0 0.3rem 0.5rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--proto-ink);
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 0.42rem 0.65rem;
+  border-radius: 0.25rem;
+  color: var(--proto-mute);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-link:hover {
+  color: var(--proto-ink);
+  background: var(--proto-surface);
+}
+
+.sidebar-link.is-active {
+  color: var(--proto-accent);
+  background: var(--proto-surface-2);
+}
+
+.sidebar-link.is-hidden {
+  display: none;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--proto-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.theme-switch {
+  display: inline-flex;
+  padding: 0.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--proto-border-strong);
+  background: var(--proto-canvas);
+  width: fit-content;
+}
+
+.theme-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--proto-mute);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-switch button[aria-pressed="true"] {
+  background: var(--proto-surface-3);
+  color: var(--proto-ink);
+}
+
+.sidebar-disclaimer {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--proto-dim);
+}
+
+/* Inset main canvas + right TOC */
+.proto-canvas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 196px;
+  gap: 1.5rem;
+  background: var(--proto-canvas);
+  border-top: 1px solid var(--proto-border);
+  border-left: 1px solid var(--proto-border);
+  border-top-left-radius: 0.75rem;
+  padding: 2rem 2rem 3rem 2.4rem;
+  min-width: 0;
+}
+
+.proto-content {
+  min-width: 0;
+  max-width: 56rem;
+}
+
+.proto-toc {
+  position: sticky;
+  top: 88px;
+  align-self: start;
+  padding-left: 0.9rem;
+  border-left: 1px solid var(--proto-border);
+}
+
+.toc-title {
+  margin: 0 0 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--proto-ink);
+}
+
+.toc-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.toc-links a {
+  position: relative;
+  font-size: 0.8rem;
+  color: var(--proto-dim);
+  text-decoration: none;
+  line-height: 1.35;
+  transition: color 0.15s ease;
+}
+
+.toc-links a:hover {
+  color: var(--proto-ink);
+}
+
+.toc-links a.is-active {
+  color: var(--proto-accent-soft);
+  font-weight: 600;
+}
+
+.toc-links a.is-active::before {
+  content: "";
+  position: absolute;
+  left: -0.95rem;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--proto-accent);
+}
+
+/* Hero inside Proto canvas */
+.night {
+  background: transparent;
+  color: var(--proto-ink);
+  border-bottom: 1px solid var(--proto-border);
+  padding-bottom: 2.2rem;
+  margin-bottom: 2.2rem;
+}
+
+.hero {
+  width: 100%;
+  min-height: 0;
+  padding: 0.4rem 0 0;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+.kicker,
+.night-kicker,
+.accent-text {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--proto-accent);
+}
+
+.hero h1 {
+  font-size: clamp(2.1rem, 3.4vw, 2.85rem);
+  font-weight: 800;
+  line-height: 1.08;
+  margin: 0.35rem 0 0.75rem;
+  color: var(--proto-ink);
+}
+
+.lede {
+  color: var(--proto-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  max-width: 56ch;
+}
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1.15rem 0 1.25rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  border: 1px solid var(--proto-border-strong);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.badge-k {
+  padding: 0.32rem 0.5rem;
+  background: var(--proto-surface-2);
+  color: var(--proto-mute);
+}
+
+.badge-v {
+  padding: 0.32rem 0.55rem;
+  background: var(--proto-surface-3);
+  color: var(--proto-ink);
+  font-weight: 500;
+}
+
+.badge-v.is-teal {
+  background: var(--proto-brand);
+  color: #ffffff;
+}
+
+.badge-v.is-green {
+  background: #1a5c38;
+  color: #e8fff1;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.62rem 1.25rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0d0d0d;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: opacity 0.15s ease;
+}
+
+html.light .cta-pill {
+  background: #0d0d0d;
+  color: #ffffff;
+}
+
+.cta-pill:hover {
+  opacity: 0.9;
+}
+
+.cta-subtle {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.58rem 1rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--proto-border-strong);
+  background: var(--proto-surface);
+  color: var(--proto-ink);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.cta-subtle:hover {
+  border-color: var(--proto-accent);
+}
+
+/* Override Day / Panel / Cards to match Proto Docs flat hairline surfaces */
+.day {
+  background: transparent;
+  color: var(--proto-body);
+}
+
+.panel {
+  width: 100%;
+  padding: 2rem 0;
+  border-bottom: 1px solid var(--proto-border);
+}
+
+.panel:last-child {
+  border-bottom: 0;
+}
+
+.panel h2 {
+  font-size: 1.55rem;
+  margin-bottom: 0.45rem;
+}
+
+.panel h3 {
+  font-size: 1.05rem;
+  margin-bottom: 0.35rem;
+}
+
+.stage,
+.info-grid article,
+.table-wrap,
+.deferral-explorer,
+.model-detail,
+.try-panel,
+.dropzone,
+.fact-stage,
+.rail li,
+.stat-strip div,
+.duel-card {
+  background: var(--proto-surface) !important;
+  border: 1px solid var(--proto-border) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: none !important;
+  color: var(--proto-body);
+}
+
+.data-table thead th {
+  background: var(--proto-surface-2);
+  color: var(--proto-mute);
+  border-bottom-color: var(--proto-border);
+}
+
+.data-table th,
+.data-table td {
+  border-bottom-color: var(--proto-border);
+  color: var(--proto-body);
+}
+
+.data-table tbody th,
+.data-table strong {
+  color: var(--proto-ink);
+}
+
+.lens-button,
+.fact-chip,
+.switcher button,
+.pill-btn {
+  background: var(--proto-surface-2);
+  border: 1px solid var(--proto-border-strong);
+  color: var(--proto-body);
+  border-radius: 0.25rem;
+}
+
+.lens-button[aria-selected="true"],
+.fact-chip[aria-selected="true"],
+.fact-chip[aria-pressed="true"],
+.switcher button[aria-pressed="true"],
+.deferral-signals .fact-chip[aria-pressed="true"] {
+  background: var(--proto-brand) !important;
+  border-color: var(--proto-brand) !important;
+  color: #ffffff !important;
+}
+
+.deferral-kpis > div {
+  background: var(--proto-surface-2);
+  border-color: var(--proto-border);
+}
+
+.deferral-kpis dd,
+.big-metrics dd,
+.fact-value {
+  color: var(--proto-ink);
+}
+
+.figure-stack img,
+.gallery-grid img,
+.scope-glass img,
+.wide-figure img {
+  background: #ffffff;
+  border: 1px solid var(--proto-border);
+  border-radius: 0.25rem;
+}
+
+.foot {
+  width: 100%;
+  margin-top: 2rem;
+  padding: 1.5rem 0 0;
+  border-top: 1px solid var(--proto-border);
+  background: transparent;
+  color: var(--proto-dim);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 1120px) {
+  .proto-canvas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .proto-toc {
+    display: none;
+  }
+}
+
+@media (max-width: 880px) {
+  .proto-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .proto-sidebar {
+    display: none;
+  }
+  .proto-canvas {
+    border-left: 0;
+    border-top-left-radius: 0;
+    padding: 1.25rem 1rem 2.5rem;
+  }
+  .top nav {
+    display: none;
+  }
+  .hero {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .hero-copy,
