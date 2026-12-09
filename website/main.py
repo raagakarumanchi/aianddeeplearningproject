@@ -10,6 +10,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 
 ROOT = Path(__file__).resolve().parent
+MAX_BYTES = 8 * 1024 * 1024
 ASSETS = {"foundation.css", "logo.png", "models.js", "robots.txt", "styles.css"}
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -42,7 +43,10 @@ async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
     if not base_url:
         raise HTTPException(status_code=503, detail="Inference service is unavailable.")
 
-    payload = await image.read()
+    payload = await image.read(MAX_BYTES + 1)
+    if len(payload) > MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Image must be 8MB or smaller")
+
     boundary = "----LesionLabBoundary7MA4YWxkTrZu0gW"
     body = (
         (

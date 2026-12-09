@@ -49,9 +49,13 @@ The repository bundles the Custom CNN and epoch-9 ResNet18 checkpoints.
 Their matching cutoffs and held-out metrics are in
 `services/inference/thresholds.json`.
 
-For the local upload demo, install `uvicorn` in your project environment
-with `python -m pip install uvicorn`, then run these commands from the
-repository root in separate terminals.
+Install the local demo dependencies from the repository root in your project environment.
+
+```sh
+python -m pip install -r website/requirements.txt -r services/inference/requirements.txt uvicorn
+```
+
+Then run each of these commands from the repository root in a separate terminal.
 
 ```sh
 python -m uvicorn services.inference.main:app --host 127.0.0.1 --port 8001
