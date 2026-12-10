@@ -293,10 +293,12 @@ function clearDemoResult() {
   const status = document.getElementById('demo-status');
   const gradcamWrap = document.getElementById('demo-gradcam-wrap');
   const gradcamImg = document.getElementById('demo-gradcam');
+  const compareWrap = document.getElementById('demo-compare-wrap');
   if (metrics) metrics.hidden = true;
   if (gradcamWrap) gradcamWrap.hidden = true;
   if (gradcamImg) gradcamImg.removeAttribute('src');
-  if (status) status.textContent = demoFile ? 'Click Score image to run the demo.' : 'Choose an image to score.';
+  if (compareWrap) compareWrap.hidden = true;
+  if (status) status.textContent = demoFile ? 'Click Score image or Compare both.' : 'Choose an image to score.';
 }
 
 function selectDemoFile(file) {
@@ -332,7 +334,9 @@ function showDemoPreview(file) {
 function renderDemoResult(payload) {
   const status = document.getElementById('demo-status');
   const metrics = document.getElementById('demo-metrics');
+  const compareWrap = document.getElementById('demo-compare-wrap');
   const disclaimer = document.getElementById('demo-disclaimer');
+  if (compareWrap) compareWrap.hidden = true;
   if (disclaimer && payload.disclaimer) disclaimer.textContent = payload.disclaimer;
 
   if (payload.status === 'weights_missing') {
@@ -376,33 +380,43 @@ function renderDemoResult(payload) {
   }
 }
 
+async function predictSingle(modelName, useTta) {
+  const body = new FormData();
+  body.append('model', modelName);
+  body.append('tta', useTta ? 'true' : 'false');
+  body.append('image', demoFile, demoFile.name || 'upload.jpg');
+  const response = await fetch('/api/predict', { method: 'POST', body });
+  const payload = await response.json();
+  if (!response.ok && !payload.status) {
+    throw new Error(payload.detail || 'Demo request failed');
+  }
+  return payload;
+}
+
 async function runDemo(event) {
   event.preventDefault();
   const status = document.getElementById('demo-status');
   const metrics = document.getElementById('demo-metrics');
+  const compareWrap = document.getElementById('demo-compare-wrap');
   const run = document.getElementById('demo-run');
+  const compareBtn = document.getElementById('demo-compare');
   if (!demoFile) {
-    if (status) status.textContent = 'Upload an image first, or use the NCI sample photo.';
+    if (status) status.textContent = 'Upload an image first, or choose a sample lesion.';
     return;
   }
   if (metrics) metrics.hidden = true;
+  if (compareWrap) compareWrap.hidden = true;
   if (status) status.textContent = 'Scoring with the course demo model…';
   if (run) run.disabled = true;
+  if (compareBtn) compareBtn.disabled = true;
 
   const revision = demoRevision;
   const ttaToggle = document.getElementById('demo-tta');
-  const body = new FormData();
-  body.append('model', demoModel);
-  body.append('tta', ttaToggle && !ttaToggle.checked ? 'false' : 'true');
-  body.append('image', demoFile, demoFile.name || 'upload.jpg');
+  const useTta = !(ttaToggle && !ttaToggle.checked);
 
   try {
-    const response = await fetch('/api/predict', { method: 'POST', body });
-    const payload = await response.json();
+    const payload = await predictSingle(demoModel, useTta);
     if (revision !== demoRevision) return;
-    if (!response.ok && !payload.status) {
-      throw new Error(payload.detail || 'Demo request failed');
-    }
     renderDemoResult(payload);
   } catch (error) {
     if (status && revision === demoRevision) {
@@ -410,6 +424,65 @@ async function runDemo(event) {
     }
   } finally {
     if (run) run.disabled = false;
+    if (compareBtn) compareBtn.disabled = false;
+  }
+}
+
+async function runCompareDemo() {
+  const status = document.getElementById('demo-status');
+  const metrics = document.getElementById('demo-metrics');
+  const gradcamWrap = document.getElementById('demo-gradcam-wrap');
+  const compareWrap = document.getElementById('demo-compare-wrap');
+  const run = document.getElementById('demo-run');
+  const compareBtn = document.getElementById('demo-compare');
+  if (!demoFile) {
+    if (status) status.textContent = 'Upload an image first, or choose a sample lesion.';
+    return;
+  }
+  if (metrics) metrics.hidden = true;
+  if (gradcamWrap) gradcamWrap.hidden = true;
+  if (compareWrap) compareWrap.hidden = true;
+  if (status) status.textContent = 'Comparing Custom CNN and ResNet18…';
+  if (run) run.disabled = true;
+  if (compareBtn) compareBtn.disabled = true;
+
+  const revision = demoRevision;
+  const ttaToggle = document.getElementById('demo-tta');
+  const useTta = !(ttaToggle && !ttaToggle.checked);
+
+  try {
+    const [cnnRes, resnetRes] = await Promise.all([
+      predictSingle('cnn', useTta),
+      predictSingle('resnet18', useTta),
+    ]);
+    if (revision !== demoRevision) return;
+    const modeLabel = useTta ? '4-view TTA' : 'Single pass';
+    if (status) status.textContent = `Side-by-side comparison ready (${modeLabel}).`;
+    for (const [key, payload] of [['cnn', cnnRes], ['resnet18', resnetRes]]) {
+      const probEl = document.getElementById(`demo-compare-${key}-prob`);
+      const threshEl = document.getElementById(`demo-compare-${key}-thresh`);
+      const decEl = document.getElementById(`demo-compare-${key}-decision`);
+      const camEl = document.getElementById(`demo-compare-${key}-cam`);
+      if (probEl) probEl.textContent = Number(payload.probability).toFixed(3);
+      if (threshEl) threshEl.textContent = Number(payload.threshold).toFixed(3);
+      if (decEl) decEl.textContent = payload.above_threshold ? 'Above threshold' : 'Below threshold';
+      if (camEl) {
+        if (payload.gradcam_data_url) {
+          camEl.src = payload.gradcam_data_url;
+          camEl.hidden = false;
+        } else {
+          camEl.hidden = true;
+        }
+      }
+    }
+    if (compareWrap) compareWrap.hidden = false;
+  } catch (error) {
+    if (status && revision === demoRevision) {
+      status.textContent = error.message || 'Comparison request failed.';
+    }
+  } finally {
+    if (run) run.disabled = false;
+    if (compareBtn) compareBtn.disabled = false;
   }
 }
 
@@ -417,10 +490,12 @@ function setupDemo() {
   const form = document.getElementById('demo-form');
   const input = document.getElementById('demo-file');
   const drop = document.querySelector('[data-drop]');
+  const compareBtn = document.getElementById('demo-compare');
   if (!form || !input) return;
 
   setDemoModel(demoModel);
   form.addEventListener('submit', runDemo);
+  if (compareBtn) compareBtn.addEventListener('click', runCompareDemo);
   input.addEventListener('change', () => {
     selectDemoFile(input.files?.[0] || null);
   });
@@ -454,8 +529,9 @@ function setupDemo() {
         if (!response.ok) throw new Error('Sample photo unavailable');
         const blob = await response.blob();
         if (revision !== demoRevision) return;
-        selectDemoFile(new File([blob], 'melanoma-nci.jpg', { type: blob.type || 'image/jpeg' }));
-        if (status) status.textContent = 'NCI sample loaded. Click Score image to run the demo.';
+        const filename = button.dataset.sampleName || 'sample.jpg';
+        selectDemoFile(new File([blob], filename, { type: blob.type || 'image/jpeg' }));
+        if (status) status.textContent = `${button.textContent} loaded. Click Score image or Compare both.`;
       } catch (error) {
         if (status && revision === demoRevision) status.textContent = 'Could not load the sample photo.';
       }
