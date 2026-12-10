@@ -5,7 +5,8 @@
     "average_precision": 0.03607419920751656,
     "model": "cnn",
     "size": 224,
-    "model_sha256": "e577845e86ff8b4693f84a3f0b17324c2848c50781c80b878867f2a45bfc75b9"
+    "model_sha256": "e577845e86ff8b4693f84a3f0b17324c2848c50781c80b878867f2a45bfc75b9",
+    "onnx_sha256": "8595cd05ee098b5fe5beb20503506237d376849e2f567345d1151bf471b35e49"
   },
   "resnet18": {
     "threshold": 0.8614460229873657,
@@ -13,6 +14,7 @@
     "average_precision": 0.16218438046571546,
     "model": "resnet18",
     "size": 224,
-    "model_sha256": "6b47251310859432d021b652ea9bde0363d009ee67ba27cb43f4b74c7b1b2acb"
+    "model_sha256": "6b47251310859432d021b652ea9bde0363d009ee67ba27cb43f4b74c7b1b2acb",
+    "onnx_sha256": "fc342c99779a2ab073d6a792295d1c19dc2be6461f30d40041b7b22e0df758ac"
   }
 }

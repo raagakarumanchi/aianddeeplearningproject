@@ -69,16 +69,17 @@ def main():
                 assert format(result["roc_auc"], ".3f") in text
                 assert format(result["average_precision"], ".3f") in text
     config = json.loads((ROOT / "vercel.json").read_text())
-    # Torch makes the inference service exceed Vercel's function size limit, so
-    # production currently ships web + evaluation only. Inference stays in-repo.
-    assert set(config["services"]) == {"web", "evaluation"}
+    assert set(config["services"]) == {"web", "evaluation", "inference"}
     assert config["rewrites"] == [{"source": "/(.*)", "destination": {"service": "web"}}]
     web = config["services"]["web"]
     evaluation = config["services"]["evaluation"]
+    inference = config["services"]["inference"]
     assert web["root"] == "website"
     assert evaluation["root"] == "services/evaluation"
+    assert inference["root"] == "services/inference"
     assert web["bindings"] == [
         {"type": "service", "service": "evaluation", "format": "url", "env": "EVALUATION_URL"},
+        {"type": "service", "service": "inference", "format": "url", "env": "INFERENCE_URL"},
     ]
     for service in config["services"].values():
         assert service["framework"] == "fastapi" and service["entrypoint"] == "main:app"

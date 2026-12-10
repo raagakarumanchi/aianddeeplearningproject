@@ -6,9 +6,12 @@ import base64
 import hashlib
 import io
 import json
+import math
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
+import onnxruntime as ort
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from PIL import Image
@@ -21,67 +24,44 @@ DISCLAIMER = (
 )
 ALLOWED = {"cnn", "resnet18"}
 MAX_BYTES = 8 * 1024 * 1024
+IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(3, 1, 1)
+IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(3, 1, 1)
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
-def build_model(name: str):
-    from torch import nn
-    from torchvision import models
-
-    if name == "cnn":
-        return nn.Sequential(
-            nn.Conv2d(3, 16, 3, padding=1),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-            nn.Conv2d(16, 32, 3, padding=1),
-            nn.ReLU(),
-            nn.MaxPool2d(2),
-            nn.Conv2d(32, 64, 3, padding=1),
-            nn.ReLU(),
-            nn.AdaptiveAvgPool2d(1),
-            nn.Flatten(),
-            nn.Dropout(0.3),
-            nn.Linear(64, 1),
-        )
-    model = models.resnet18(weights=None)
-    model.fc = nn.Linear(model.fc.in_features, 1)
-    return model
+def preprocess(image: Image.Image, size: int = 224) -> np.ndarray:
+    resized = image.convert("RGB").resize((size, size), Image.Resampling.BILINEAR)
+    array = np.asarray(resized, dtype=np.float32) / 255.0
+    chw = np.transpose(array, (2, 0, 1))
+    normalized = (chw - IMAGENET_MEAN) / IMAGENET_STD
+    return np.expand_dims(normalized, axis=0)
 
 
-def preprocess(image: Image.Image, size: int = 224):
-    from torchvision import transforms
-
-    transform = transforms.Compose(
-        [
-            transforms.Resize((size, size)),
-            transforms.ToTensor(),
-            transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225]),
-        ]
-    )
-    return transform(image.convert("RGB")).unsqueeze(0)
-
-
-def preprocess_tta_batch(image: Image.Image, size: int = 224):
+def preprocess_tta_batch(image: Image.Image, size: int = 224) -> np.ndarray:
     """Build a 4-view TTA batch: original, H-flip, V-flip, and 180-degree rotation."""
-    import torch
-
     base = preprocess(image, size)
-    return torch.cat(
+    return np.concatenate(
         [
             base,
-            torch.flip(base, dims=[3]),
-            torch.flip(base, dims=[2]),
-            torch.flip(base, dims=[2, 3]),
+            np.flip(base, axis=3).copy(),
+            np.flip(base, axis=2).copy(),
+            np.flip(base, axis=(2, 3)).copy(),
         ],
-        dim=0,
+        axis=0,
     )
 
 
-def _heatmap_rgb(cam_01):
-    """Map a [0, 1] 2D float array to an RGB uint8 heatmap (dark blue -> amber -> red)."""
-    import numpy as np
+def sigmoid(logit: float) -> float:
+    if logit >= 0:
+        z = math.exp(-logit)
+        return 1.0 / (1.0 + z)
+    z = math.exp(logit)
+    return z / (1.0 + z)
 
+
+def _heatmap_rgb(cam_01: np.ndarray) -> np.ndarray:
+    """Map a [0, 1] 2D float array to an RGB uint8 heatmap (dark blue -> amber -> red)."""
     x = np.clip(cam_01, 0.0, 1.0)
     r = np.clip(1.6 * x - 0.15, 0.0, 1.0)
     g = np.clip(1.5 * np.sin(np.pi * x) - 0.15, 0.0, 1.0)
@@ -89,47 +69,15 @@ def _heatmap_rgb(cam_01):
     return (np.stack([r, g, b], axis=-1) * 255).astype(np.uint8)
 
 
-def generate_gradcam_data_url(net, name: str, pil: Image.Image, tensor, size: int = 224) -> str:
-    """Compute a Grad-CAM overlay on the final conv block and return a PNG data URL."""
-    import numpy as np
-    import torch
-    import torch.nn.functional as F
-
-    target_layer = net.layer4[-1] if name == "resnet18" else net[6]
-    activations = []
-    gradients = []
-
-    def _save_act(_module, _inp, output):
-        activations.append(output.detach())
-
-    def _save_grad(_module, _grad_in, grad_out):
-        gradients.append(grad_out[0].detach())
-
-    fwd_handle = target_layer.register_forward_hook(_save_act)
-    bwd_handle = target_layer.register_full_backward_hook(_save_grad)
-    try:
-        net.zero_grad(set_to_none=True)
-        with torch.enable_grad():
-            inp = tensor.detach().clone().requires_grad_(True)
-            logit = net(inp).flatten()[0]
-            logit.backward()
-
-        act = activations[0]
-        grad = gradients[0]
-        weights = grad.mean(dim=(2, 3), keepdim=True)
-        cam = torch.relu((weights * act).sum(dim=1, keepdim=True))
-        cam = F.interpolate(cam, size=(size, size), mode="bilinear", align_corners=False)[0, 0]
-        cam_min = float(cam.min())
-        cam_max = float(cam.max())
-        if cam_max - cam_min > 1e-8:
-            cam = (cam - cam_min) / (cam_max - cam_min)
-        else:
-            cam = torch.zeros_like(cam)
-        cam_np = cam.cpu().numpy()
-    finally:
-        fwd_handle.remove()
-        bwd_handle.remove()
-        net.zero_grad(set_to_none=True)
+def render_gradcam_data_url(cam_2d: np.ndarray, pil: Image.Image, size: int = 224) -> str:
+    """Normalize a 2D Grad-CAM map, blend over the lesion image, and return a PNG data URL."""
+    cam_np = np.asarray(cam_2d, dtype=np.float32)
+    cam_min = float(cam_np.min())
+    cam_max = float(cam_np.max())
+    if cam_max - cam_min > 1e-8:
+        cam_np = (cam_np - cam_min) / (cam_max - cam_min)
+    else:
+        cam_np = np.zeros_like(cam_np)
 
     base_rgb = np.asarray(pil.convert("RGB").resize((size, size)), dtype=np.float32)
     heat_rgb = _heatmap_rgb(cam_np).astype(np.float32)
@@ -145,34 +93,39 @@ def generate_gradcam_data_url(net, name: str, pil: Image.Image, tensor, size: in
 
 @lru_cache(maxsize=2)
 def load_model(name: str):
-    weights = ROOT / "weights" / name / "model.pt"
+    weights = ROOT / "weights" / name / "model.onnx"
     if not weights.is_file():
         raise FileNotFoundError(str(weights))
 
     metadata_path = weights.with_name("checkpoint.json")
-    metadata = json.loads(metadata_path.read_text()) if metadata_path.is_file() else THRESHOLDS[name]
-    checkpoint = weights.read_bytes()
-    if (metadata.get("model") != name
-            or hashlib.sha256(checkpoint).hexdigest() != metadata.get("model_sha256")):
-        raise ValueError("Checkpoint does not match the evaluation metadata")
+    metadata = (
+        json.loads(metadata_path.read_text(encoding="utf-8"))
+        if metadata_path.is_file()
+        else THRESHOLDS[name]
+    )
+    model_bytes = weights.read_bytes()
+    expected_sha = metadata.get("onnx_sha256") or THRESHOLDS[name].get("onnx_sha256")
+    if (
+        metadata.get("model") != name
+        or not expected_sha
+        or hashlib.sha256(model_bytes).hexdigest() != expected_sha
+    ):
+        raise ValueError("ONNX model does not match the evaluation metadata")
 
-    import torch
-
-    model = build_model(name)
-    state = torch.load(io.BytesIO(checkpoint), map_location="cpu", weights_only=True)
-    model.load_state_dict(state)
-    model.eval()
-    return model, metadata
+    session = ort.InferenceSession(model_bytes, providers=["CPUExecutionProvider"])
+    input_name = session.get_inputs()[0].name
+    return session, input_name, metadata
 
 
 @app.get("/health")
 def health():
     available = {
-        name: (ROOT / "weights" / name / "model.pt").is_file() for name in sorted(ALLOWED)
+        name: (ROOT / "weights" / name / "model.onnx").is_file() for name in sorted(ALLOWED)
     }
     return {
         "ok": True,
         "demo": "Columbia STAT UN3108",
+        "runtime": "onnxruntime",
         "weights": available,
         "disclaimer": DISCLAIMER,
     }
@@ -201,7 +154,7 @@ async def predict(
         raise HTTPException(status_code=400, detail="Could not read image file") from error
 
     try:
-        net, metadata = load_model(name)
+        session, input_name, metadata = load_model(name)
     except FileNotFoundError:
         return JSONResponse(
             status_code=503,
@@ -210,7 +163,7 @@ async def predict(
                 "model": name,
                 "message": (
                     f"Demo weights for {name} are not packaged yet. "
-                    f"Place the trained checkpoint at services/inference/weights/{name}/model.pt."
+                    f"Export the trained checkpoint to services/inference/weights/{name}/model.onnx."
                 ),
                 "disclaimer": DISCLAIMER,
             },
@@ -218,27 +171,20 @@ async def predict(
     except Exception as error:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"Failed to load model: {error}") from error
 
-    import torch
-
     size = int(metadata["size"])
-    if tta:
-        batch = preprocess_tta_batch(pil, size)
-        with torch.no_grad():
-            probs = net(batch).flatten().sigmoid().cpu().tolist()
-        single_probability = float(probs[0])
-        probability = float(sum(probs) / len(probs))
-        tensor = batch[:1]
-    else:
-        tensor = preprocess(pil, size)
-        with torch.no_grad():
-            single_probability = float(net(tensor).flatten().sigmoid().cpu().item())
-        probability = single_probability
+    batch = preprocess_tta_batch(pil, size) if tta else preprocess(pil, size)
+    outputs = session.run(None, {input_name: batch})
+    logits = np.asarray(outputs[0]).reshape(-1)
+    probs = [sigmoid(float(v)) for v in logits]
+    single_probability = probs[0]
+    probability = float(sum(probs) / len(probs))
 
     gradcam_data_url = None
-    try:
-        gradcam_data_url = generate_gradcam_data_url(net, name, pil, tensor, size=size)
-    except Exception:  # noqa: BLE001 - keep scoring available even if Grad-CAM fails
-        gradcam_data_url = None
+    if len(outputs) > 1:
+        try:
+            gradcam_data_url = render_gradcam_data_url(outputs[1][0, 0], pil, size=size)
+        except Exception:  # noqa: BLE001 - keep scoring available even if Grad-CAM fails
+            gradcam_data_url = None
 
     threshold = float(metadata["threshold"])
     above = probability >= threshold

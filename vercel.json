@@ -11,11 +11,22 @@
           "service": "evaluation",
           "format": "url",
           "env": "EVALUATION_URL"
+        },
+        {
+          "type": "service",
+          "service": "inference",
+          "format": "url",
+          "env": "INFERENCE_URL"
         }
       ]
     },
     "evaluation": {
       "root": "services/evaluation",
+      "framework": "fastapi",
+      "entrypoint": "main:app"
+    },
+    "inference": {
+      "root": "services/inference",
       "framework": "fastapi",
       "entrypoint": "main:app"
     }

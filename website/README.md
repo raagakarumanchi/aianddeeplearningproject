@@ -5,20 +5,16 @@ The website presents the experiment protocol, saved results, and study limitatio
 ## Vercel
 
 Import the repository with its root directory set to the repository root and
-select **Services** as the Framework Preset. The root `vercel.json` defines two
+select **Services** as the Framework Preset. The root `vercel.json` defines three
 FastAPI services for production.
 
 | Service | Role |
 | --- | --- |
-| `web` | Public website at `/`. Serves the published aggregate comparison at `/api/evaluation`. |
+| `web` | Public website at `/`. Serves the published aggregate comparison at `/api/evaluation` and proxies `/api/predict`. |
 | `evaluation` | Internal service serving frozen aggregate metrics at `/baseline`. |
+| `inference` | Internal ONNX Runtime CPU service running the exported Custom CNN and ResNet18 checkpoints at `/predict`. |
 
-The interactive upload demo’s Torch inference service stays in
-`services/inference`, but is not deployed on Vercel yet because the default
-Torch wheel exceeds the serverless function size limit. `/api/predict` returns
-503 until that service is hosted separately.
-
-The `web` function reads Vercel's injected `EVALUATION_URL` at request time.
+The `web` function reads Vercel's injected `EVALUATION_URL` and `INFERENCE_URL` at request time.
 Normal page and asset requests are independent of the results service. The
 internal service packages only the aggregate comparison. Training and
 per-image records stay outside both service roots.

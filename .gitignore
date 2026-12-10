@@ -6,3 +6,4 @@ results/*
 !results/splits/**
 *.pt
 .DS_Store
+.vercel

@@ -1,0 +1,15 @@
+.git/
+.venv/
+.vercel/
+__pycache__/
+*.pyc
+*.pt
+.DS_Store
+data/
+experiments/
+poster/
+report/
+results/
+scripts/
+skin_project/
+tests/
