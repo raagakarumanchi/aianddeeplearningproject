@@ -1,0 +1,228 @@
+{
+  "images": 6623,
+  "patients": 412,
+  "positives": 116,
+  "prevalence": 0.01751472142533595,
+  "prevalence_reference_brier": 0.01720795595872883,
+  "models": {
+    "cnn": {
+      "uncalibrated": {
+        "roc_auc": 0.7236676152472403,
+        "average_precision": 0.03607182970624305,
+        "brier_score": 0.17339072941753195,
+        "ece": 0.3710413662986454
+      },
+      "platt_5fold_patient_cv": {
+        "roc_auc": 0.7176356496717063,
+        "average_precision": 0.03506306901694645,
+        "brier_score": 0.017127222392340682,
+        "ece": 0.0005615085830217357
+      },
+      "subgroups": {
+        "sex": {
+          "female": {
+            "images": 3330,
+            "patients": 207,
+            "positives": 44,
+            "roc_auc": 0.7653128976926907,
+            "average_precision": 0.0437134237335916
+          },
+          "male": {
+            "images": 3293,
+            "patients": 205,
+            "positives": 72,
+            "roc_auc": 0.6818707095794957,
+            "average_precision": 0.03404728162463591
+          }
+        },
+        "age_group": {
+          "40-59": {
+            "images": 2901,
+            "patients": 213,
+            "positives": 48,
+            "roc_auc": 0.7430044397710013,
+            "average_precision": 0.06415238736417865
+          },
+          "60+": {
+            "images": 1989,
+            "patients": 157,
+            "positives": 56,
+            "roc_auc": 0.7138053358953514,
+            "average_precision": 0.057727985196858185
+          },
+          "<40": {
+            "images": 1733,
+            "patients": 96,
+            "positives": 12,
+            "roc_auc": 0.6792562463683904,
+            "average_precision": 0.011689466625471602
+          }
+        },
+        "anatomical_site": {
+          "head/neck": {
+            "images": 429,
+            "patients": 175,
+            "positives": 15,
+            "roc_auc": 0.7156199677938808,
+            "average_precision": 0.06254307552875862
+          },
+          "lower extremity": {
+            "images": 1664,
+            "patients": 331,
+            "positives": 22,
+            "roc_auc": 0.6814029454102536,
+            "average_precision": 0.030495655157583127
+          },
+          "oral/genital": {
+            "images": 21,
+            "patients": 12,
+            "positives": 0,
+            "roc_auc": null,
+            "average_precision": null
+          },
+          "palms/soles": {
+            "images": 53,
+            "patients": 31,
+            "positives": 2,
+            "roc_auc": 0.5,
+            "average_precision": 0.05416666666666667
+          },
+          "torso": {
+            "images": 3373,
+            "patients": 395,
+            "positives": 50,
+            "roc_auc": 0.7298766175142943,
+            "average_precision": 0.05216629774426468
+          },
+          "unknown": {
+            "images": 84,
+            "patients": 46,
+            "positives": 0,
+            "roc_auc": null,
+            "average_precision": null
+          },
+          "upper extremity": {
+            "images": 999,
+            "patients": 281,
+            "positives": 27,
+            "roc_auc": 0.7354061880810852,
+            "average_precision": 0.06502882872438809
+          }
+        }
+      }
+    },
+    "resnet18": {
+      "uncalibrated": {
+        "roc_auc": 0.8583925533775297,
+        "average_precision": 0.12116738624481169,
+        "brier_score": 0.23879828000167536,
+        "ece": 0.34329066740235703
+      },
+      "platt_5fold_patient_cv": {
+        "roc_auc": 0.8537079431699549,
+        "average_precision": 0.11684822740258838,
+        "brier_score": 0.01640906998143416,
+        "ece": 0.0017968562238062438
+      },
+      "subgroups": {
+        "sex": {
+          "female": {
+            "images": 3330,
+            "patients": 207,
+            "positives": 44,
+            "roc_auc": 0.8620594256625906,
+            "average_precision": 0.07935226681142832
+          },
+          "male": {
+            "images": 3293,
+            "patients": 205,
+            "positives": 72,
+            "roc_auc": 0.8512108040981062,
+            "average_precision": 0.15031353952909113
+          }
+        },
+        "age_group": {
+          "40-59": {
+            "images": 2901,
+            "patients": 213,
+            "positives": 48,
+            "roc_auc": 0.8643752190676481,
+            "average_precision": 0.1637186713936399
+          },
+          "60+": {
+            "images": 1989,
+            "patients": 157,
+            "positives": 56,
+            "roc_auc": 0.8561636242701943,
+            "average_precision": 0.15636617496476474
+          },
+          "<40": {
+            "images": 1733,
+            "patients": 96,
+            "positives": 12,
+            "roc_auc": 0.818467944993221,
+            "average_precision": 0.03206204176747679
+          }
+        },
+        "anatomical_site": {
+          "head/neck": {
+            "images": 429,
+            "patients": 175,
+            "positives": 15,
+            "roc_auc": 0.8130434782608695,
+            "average_precision": 0.17732288395795234
+          },
+          "lower extremity": {
+            "images": 1664,
+            "patients": 331,
+            "positives": 22,
+            "roc_auc": 0.9221846971542464,
+            "average_precision": 0.13018316209397954
+          },
+          "oral/genital": {
+            "images": 21,
+            "patients": 12,
+            "positives": 0,
+            "roc_auc": null,
+            "average_precision": null
+          },
+          "palms/soles": {
+            "images": 53,
+            "patients": 31,
+            "positives": 2,
+            "roc_auc": 0.6666666666666666,
+            "average_precision": 0.09126984126984126
+          },
+          "torso": {
+            "images": 3373,
+            "patients": 395,
+            "positives": 50,
+            "roc_auc": 0.8611074330424315,
+            "average_precision": 0.15182746525285967
+          },
+          "unknown": {
+            "images": 84,
+            "patients": 46,
+            "positives": 0,
+            "roc_auc": null,
+            "average_precision": null
+          },
+          "upper extremity": {
+            "images": 999,
+            "patients": 281,
+            "positives": 27,
+            "roc_auc": 0.8327617741197988,
+            "average_precision": 0.09808749065767215
+          }
+        }
+      }
+    }
+  },
+  "mcnemar_resnet18_vs_cnn": {
+    "a_right_b_wrong": 2494,
+    "a_wrong_b_right": 75,
+    "discordant_pairs": 2569,
+    "chi2_continuity_corrected": 2275.875437913585,
+    "p_value": 0.0
+  }
+}

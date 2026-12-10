@@ -70,8 +70,9 @@ To quantify uncertainty without patient leakage, [`scripts/audit_predictions.py`
 | **ResNet18** | **0.858** `[0.821, 0.892]` | **0.121** `[0.080, 0.182]` | 0.239 | 0.343 |
 | **Paired gain (ResNet18 − CNN)** | **+0.135** `[+0.093, +0.179]` | **+0.085** `[+0.042, +0.140]` | — | — |
 
-- **Statistically significant transfer-learning gain:** ResNet18 improves held-out ROC-AUC by **+0.135** (`95% CI [+0.093, +0.179]`) and Average Precision by **+0.085** (`95% CI [+0.042, +0.140]`) over the custom CNN on identical patient-clustered resamples.
-- **Quantitative calibration check:** Both models have high Expected Calibration Error (ECE 0.371 and 0.343) and Brier scores far above the prevalence-only baseline (`0.0172`), confirming that class-weighted BCE outputs should be treated as ranking scores rather than calibrated clinical probabilities.
+- **Statistically significant transfer-learning gain:** ResNet18 improves held-out ROC-AUC by **+0.135** (`95% CI [+0.093, +0.179]`) and Average Precision by **+0.085** (`95% CI [+0.042, +0.140]`) over the custom CNN on identical patient-clustered resamples (`χ² = 2275.9`, `p < 1e-300` via paired McNemar's test).
+- **Post-hoc calibration & subgroup audit ([`results/splits/evaluation/clinical_audit.md`](results/splits/evaluation/clinical_audit.md)):** Uncalibrated class-weighted BCE outputs have high ECE (`0.371` CNN, `0.343` ResNet18), but **5-fold patient-clustered Platt scaling** cuts ResNet18 ECE to **`0.0018`** and Brier score from `0.2388` to **`0.0164`** (beating the `0.0172` prevalence-only baseline). Subgroup stratification across sex, age, and anatomical site confirms consistent ResNet18 ranking (`0.851–0.922` ROC-AUC on common sites) while exposing lower performance on `<40` (`0.032` AP) and `palms/soles` (`0.667` ROC-AUC, `n=53`).
+- **Methodology & reproducibility:** See [`docs/METHODS_AND_REPRODUCIBILITY.md`](docs/METHODS_AND_REPRODUCIBILITY.md) for full experimental controls, leakage guards, and reproduction commands.
 
 <div align="center">
   <img src="results/splits/evaluation/reliability.png" alt="Reliability and score-bin distribution" width="85%"><br>
@@ -112,10 +113,10 @@ flowchart LR
     Data["SIIM-ISIC 2020 & ISIC 2019"] --> Pipeline["skin_project/pipeline.py (PyTorch)"]
     Pipeline --> Results["results/splits/ (Metrics, Curves, Reports)"]
     Results --> EvalSvc["services/evaluation (FastAPI /baseline)"]
-    Pipeline --> Weights["Local Checkpoint (model.pt)"]
-    Weights --> InfSvc["services/inference (FastAPI /predict, local)"]
+    Pipeline --> Weights["Verified Checkpoints (model.pt -> model.onnx)"]
+    Weights --> InfSvc["services/inference (ONNX Runtime CPU /predict + TTA + Grad-CAM)"]
     EvalSvc --> Web["website/ (FastAPI + Static UI on Vercel)"]
-    InfSvc -.-> Web
+    InfSvc --> Web
 ```
 
 *Note: On Vercel, the `web` and `evaluation` services deploy together, while `services/inference` runs locally because the default PyTorch wheel exceeds serverless function size limits.*
