@@ -291,7 +291,11 @@ function clearDemoResult() {
   demoRevision += 1;
   const metrics = document.getElementById('demo-metrics');
   const status = document.getElementById('demo-status');
+  const gradcamWrap = document.getElementById('demo-gradcam-wrap');
+  const gradcamImg = document.getElementById('demo-gradcam');
   if (metrics) metrics.hidden = true;
+  if (gradcamWrap) gradcamWrap.hidden = true;
+  if (gradcamImg) gradcamImg.removeAttribute('src');
   if (status) status.textContent = demoFile ? 'Click Score image to run the demo.' : 'Choose an image to score.';
 }
 
@@ -342,14 +346,33 @@ function renderDemoResult(payload) {
   }
   if (metrics) metrics.hidden = false;
   const modelName = document.getElementById('demo-model-name');
+  const mode = document.getElementById('demo-mode');
   const probability = document.getElementById('demo-probability');
   const threshold = document.getElementById('demo-threshold');
   const decision = document.getElementById('demo-decision');
+  const gradcamWrap = document.getElementById('demo-gradcam-wrap');
+  const gradcamImg = document.getElementById('demo-gradcam');
   if (modelName) modelName.textContent = architectures[payload.model]?.name || payload.model;
+  if (mode) {
+    if (payload.tta && payload.single_pass_probability != null) {
+      mode.textContent = `${payload.tta_views || 4}-view TTA (single: ${Number(payload.single_pass_probability).toFixed(3)})`;
+    } else {
+      mode.textContent = 'Single pass';
+    }
+  }
   if (probability) probability.textContent = Number(payload.probability).toFixed(3);
   if (threshold) threshold.textContent = Number(payload.threshold).toFixed(3);
   if (decision) {
     decision.textContent = payload.above_threshold ? 'Above threshold' : 'Below threshold';
+  }
+  if (gradcamWrap && gradcamImg) {
+    if (payload.gradcam_data_url) {
+      gradcamImg.src = payload.gradcam_data_url;
+      gradcamWrap.hidden = false;
+    } else {
+      gradcamImg.removeAttribute('src');
+      gradcamWrap.hidden = true;
+    }
   }
 }
 
@@ -367,8 +390,10 @@ async function runDemo(event) {
   if (run) run.disabled = true;
 
   const revision = demoRevision;
+  const ttaToggle = document.getElementById('demo-tta');
   const body = new FormData();
   body.append('model', demoModel);
+  body.append('tta', ttaToggle && !ttaToggle.checked ? 'false' : 'true');
   body.append('image', demoFile, demoFile.name || 'upload.jpg');
 
   try {

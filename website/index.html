@@ -347,6 +347,10 @@
                 <button type="submit" class="cta cta-accent" id="demo-run">Score image</button>
               </div>
               <div class="try-actions">
+                <label class="try-tta" for="demo-tta">
+                  <input id="demo-tta" name="tta" type="checkbox" checked>
+                  <span>4-view TTA (flip/rotate average)</span>
+                </label>
                 <button type="button" class="text-link" data-sample="/assets/melanoma-nci.jpg">Use NCI sample photo</button>
                 <a class="text-link" href="/api/evaluation">Aggregate JSON</a>
               </div>
@@ -357,9 +361,14 @@
             <aside class="try-result" aria-live="polite">
               <p class="kicker">Model output</p>
               <img class="try-preview" id="demo-preview" alt="Selected upload preview" hidden>
+              <figure class="try-gradcam" id="demo-gradcam-wrap" hidden>
+                <img class="try-preview" id="demo-gradcam" alt="Grad-CAM attention heatmap overlay">
+                <figcaption class="try-gradcam-caption">Grad-CAM attention map · warmer regions drove the score</figcaption>
+              </figure>
               <p class="try-status" id="demo-status">Choose a model, upload a photo, and run the course demo.</p>
               <dl class="try-metrics" id="demo-metrics" hidden>
                 <div><dt>Model</dt><dd id="demo-model-name">ResNet18</dd></div>
+                <div><dt>Inference</dt><dd id="demo-mode">—</dd></div>
                 <div><dt>Probability</dt><dd id="demo-probability">—</dd></div>
                 <div><dt>Threshold</dt><dd id="demo-threshold">—</dd></div>
                 <div><dt>Decision</dt><dd id="demo-decision">—</dd></div>

@@ -38,7 +38,11 @@ def evaluation():
 
 
 @app.post("/api/predict")
-async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
+async def predict(
+    model: str = Form("resnet18"),
+    tta: str = Form("true"),
+    image: UploadFile = File(...),
+):
     base_url = os.environ.get("INFERENCE_URL")
     if not base_url:
         raise HTTPException(status_code=503, detail="Inference service is unavailable.")
@@ -53,6 +57,9 @@ async def predict(model: str = Form("resnet18"), image: UploadFile = File(...)):
             f"--{boundary}\r\n"
             f'Content-Disposition: form-data; name="model"\r\n\r\n'
             f"{model}\r\n"
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="tta"\r\n\r\n'
+            f"{tta}\r\n"
             f"--{boundary}\r\n"
             f'Content-Disposition: form-data; name="image"; filename="{image.filename or "upload.jpg"}"\r\n'
             f"Content-Type: {image.content_type or 'application/octet-stream'}\r\n\r\n"
